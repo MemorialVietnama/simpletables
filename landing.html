@@ -3,406 +3,370 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>@inversion/simple-table — модульная таблица для Angular</title>
+<title>@inversion/simple-table</title>
 <style>
 :root{
-  --ink:#1a1a1a;--ink-2:#5a5a5a;--ink-3:#8a8a8a;--ink-4:#b0b0b0;
-  --bg:#fafafa;--card:#fff;--border:#e5e5e5;--border-light:#f0f0f0;
-  --accent:#0078d4;--accent-hover:#106ebe;--accent-light:rgba(0,120,212,.08);
-  --accent-glow:rgba(0,120,212,.15);
-  --radius:8px;--radius-sm:4px;
-  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  --mono:"Cascadia Code","Consolas","Courier New",monospace;
-  --max:1120px;
+  --ink:#0a0a0a;--ink-2:#666;--ink-3:#999;--ink-4:#ccc;
+  --bg:#fff;--bg-2:#f7f7f7;--bg-3:#eaeaea;
+  --accent:#0066ff;--accent-dark:#0052cc;--accent-light:#e8f0ff;
+  --green:#00a86b;--amber:#f5a623;--red:#e04040;
+  --mono:"SF Mono","Fira Code","Cascadia Code","Consolas",monospace;
+  --max:1100px;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{font-family:var(--font);font-size:15px;line-height:1.6;color:var(--ink);background:var(--bg)}
+html{font-size:16px;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
-code{font-family:var(--mono);font-size:.88em;background:var(--border-light);padding:.15em .35em;border-radius:3px}
 
-/* ── Layout ── */
-.container{max-width:var(--max);margin:0 auto;padding:0 32px}
-.section{padding:80px 0}
-.section-alt{background:#f5f5f5}
+.container{max-width:var(--max);margin:0 auto;padding:0 24px}
 
-/* ── Nav ── */
-nav{position:sticky;top:0;z-index:100;background:rgba(250,250,250,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
-nav .container{display:flex;align-items:center;height:56px;gap:24px}
-.logo{font-weight:700;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
-.logo-icon{width:28px;height:28px;background:var(--accent);border-radius:6px;display:grid;place-items:center}
-.logo-icon::after{content:"";width:12px;height:12px;border:2px solid #fff;border-radius:2px}
-.nav{margin-left:auto;display:flex;gap:20px;font-size:13px;color:var(--ink-2)}
-.nav a{color:var(--ink-2);padding:4px 0;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
-.nav a:hover{color:var(--ink);border-color:var(--accent)}
+/* ── NAV ── */
+.top{padding:16px 0;border-bottom:1px solid var(--bg-3)}
+.top .container{display:flex;align-items:center;justify-content:space-between}
+.brand{font-weight:800;font-size:15px;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+.brand svg{width:26px;height:26px}
+.top-links{display:flex;gap:28px;font-size:13px;font-weight:500}
+.top-links a{color:var(--ink-2);transition:color .15s}
+.top-links a:hover{color:var(--ink);text-decoration:none}
 
-/* ── Hero ── */
-.hero{padding:88px 0 72px}
-.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
-@media(max-width:860px){.hero-grid{grid-template-columns:1fr;gap:40px}}
-.hero-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3);border:1px solid var(--border);padding:4px 12px;border-radius:99px;margin-bottom:16px}
-.hero-badge em{font-style:normal;color:var(--accent)}
-h1{font-size:clamp(2rem,4.5vw,3.2rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;margin-bottom:16px}
-.hero-sub{font-size:1.05rem;color:var(--ink-2);max-width:480px;margin-bottom:28px;line-height:1.65}
+/* ── HERO ── */
+.hero{padding:80px 0 64px}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+@media(max-width:880px){.hero-grid{grid-template-columns:1fr;gap:40px}}
+.hero h1{font-size:clamp(2.4rem,5vw,3.6rem);font-weight:800;letter-spacing:-.035em;line-height:1.03;margin-bottom:20px}
+.hero h1 span{color:var(--accent)}
+.hero-sub{font-size:1.1rem;color:var(--ink-2);max-width:460px;margin-bottom:32px;line-height:1.65}
 .hero-sub strong{color:var(--ink);font-weight:600}
 
-.install-row{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-width:340px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.install-row code{flex:1;padding:10px 14px;font-family:var(--mono);font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.install-row button{padding:10px 18px;border:none;border-left:1px solid var(--border);background:var(--bg);font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;transition:background .15s}
-.install-row button:hover{background:var(--accent-light);color:var(--accent)}
+/* Install row */
+.install{display:flex;align-items:center;gap:0;background:var(--ink);border-radius:10px;padding:4px;max-width:380px}
+.install code{flex:1;padding:10px 16px;font-family:var(--mono);font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.install button{padding:10px 20px;border:none;background:var(--accent);color:#fff;font-size:13px;font-weight:600;border-radius:8px;cursor:pointer;transition:background .15s;white-space:nowrap}
+.install button:hover{background:var(--accent-dark)}
 
-.hero-stats{display:flex;gap:24px;margin-top:24px;font-size:12px;color:var(--ink-3)}
-.hero-stats span{display:flex;align-items:center;gap:5px}
-.hero-stats .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
+/* Badges */
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.badge{font-size:11px;font-weight:600;font-family:var(--mono);padding:4px 10px;border-radius:6px;background:var(--bg-2);color:var(--ink-2);border:1px solid var(--bg-3)}
 
-/* ── Showcase table ── */
+/* ── TABLE SHOWCASE ── */
 .showcase{
-  border:1px solid var(--border);border-radius:var(--radius);
-  background:var(--card);overflow:hidden;
-  box-shadow:0 2px 12px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.03);
+  background:var(--bg);border:1px solid var(--bg-3);border-radius:12px;
+  overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.04),0 8px 30px rgba(0,0,0,.06);
 }
 .showcase-bar{
-  display:flex;align-items:center;gap:6px;
-  padding:8px 12px;border-bottom:1px solid var(--border);background:var(--border-light);
+  display:flex;align-items:center;gap:8px;padding:10px 16px;
+  background:var(--bg-2);border-bottom:1px solid var(--bg-3);
 }
-.showcase-bar .title{font-size:12px;font-weight:600;color:var(--ink-2);flex:1}
-.showcase-bar .dots{display:flex;gap:6px}
-.showcase-bar .dots span{width:10px;height:10px;border-radius:50%;background:var(--ink-4)}
+.showcase-bar .dots{display:flex;gap:7px}
+.showcase-bar .dots span{width:10px;height:10px;border-radius:50%;background:var(--bg-3)}
 .showcase-bar .dots span:nth-child(1){background:#ff5f57}
-.showcase-bar .dots span:nth-child(2){background:#febc2e}
-.showcase-bar .dots span:nth-child(3){background:#28c840}
+.showcase-bar .dots span:nth-child(2){background:#ffbd2e}
+.showcase-bar .dots span:nth-child(3){background:#28ca42}
+.showcase-bar .title{font-size:12px;font-weight:600;color:var(--ink-3);margin-left:8px;font-family:var(--mono)}
 
-.showcase-table{width:100%;border-collapse:collapse}
-.showcase-table th{
-  text-align:left;padding:10px 14px;font-size:11px;font-weight:600;
-  color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;
-  border-bottom:1px solid var(--border);background:var(--border-light);
+.st{width:100%}
+.st thead th{
+  text-align:left;padding:10px 14px;font-size:11px;font-weight:700;
+  color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;
+  border-bottom:1px solid var(--bg-3);background:var(--bg-2);
 }
-.showcase-table td{padding:10px 14px;font-size:13px;border-bottom:1px solid var(--border-light)}
-.showcase-table tr:last-child td{border-bottom:none}
-.showcase-table tr:hover td{background:var(--accent-light)}
-.showcase-table .num{text-align:right;font-variant-numeric:tabular-nums}
-.showcase-table .tag{
-  display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;
+.st thead th.sortable{cursor:pointer;user-select:none}
+.st thead th.sortable:hover{color:var(--accent)}
+.st thead th .sort{font-size:.7em;margin-left:4px;opacity:.4}
+.st thead th .sort.on{opacity:1;color:var(--accent)}
+
+.st tbody td{padding:11px 14px;font-size:13px;border-bottom:1px solid var(--bg-3);vertical-align:middle}
+.st tbody tr:last-child td{border-bottom:none}
+.st tbody tr:hover td{background:var(--accent-light)}
+
+.st .chk{
+  width:16px;height:16px;border:2px solid var(--bg-3);border-radius:4px;
+  display:grid;place-items:center;cursor:pointer;transition:all .15s;
 }
-.tag-green{background:rgba(16,185,129,.1);color:#059669}
-.tag-blue{background:var(--accent-light);color:var(--accent)}
-.tag-gray{background:var(--border-light);color:var(--ink-3)}
-.showcase-table .checkbox{
-  width:14px;height:14px;border:2px solid var(--border);border-radius:3px;
-  display:inline-grid;place-items:center;vertical-align:middle;
-}
-.showcase-table .checkbox.checked{background:var(--accent);border-color:var(--accent)}
-.showcase-table .checkbox.checked::after{
-  content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;
+.st .chk.on{background:var(--accent);border-color:var(--accent)}
+.st .chk.on::after{
+  content:"";width:7px;height:4px;border:2px solid #fff;border-top:0;border-right:0;
   transform:rotate(-45deg) translateY(-1px);
 }
-.showcase-table .truncate{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* ── Modules grid ── */
-.module-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-@media(max-width:760px){.module-grid{grid-template-columns:1fr}}
+.st .tag{
+  display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;
+}
+.tag-green{background:rgba(0,168,107,.1);color:var(--green)}
+.tag-blue{background:rgba(0,102,255,.08);color:var(--accent)}
+.tag-gray{background:var(--bg-2);color:var(--ink-3)}
+
+.st .num{text-align:right;font-variant-numeric:tabular-nums}
+.st .trunc{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.st tfoot{border-top:1px solid var(--bg-3);background:var(--bg-2)}
+.st tfoot td{padding:8px 14px;font-size:11px;color:var(--ink-3);font-family:var(--mono)}
+
+/* Filters row */
+.frow{display:grid;grid-template-columns:34px 1fr 1fr 110px 90px 1fr;gap:0}
+.frow.hidden{display:none}
+.frow>div{padding:6px 14px;border-bottom:1px solid var(--bg-3);background:var(--bg-2)}
+.frow input{
+  width:100%;padding:5px 8px;border:1px solid var(--bg-3);border-radius:5px;
+  font-size:12px;background:var(--bg);color:var(--ink);font-family:var(--mono);
+}
+.frow input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px rgba(0,102,255,.12)}
+
+/* ── TOGGLES ── */
+.toggles{margin-top:20px}
+.toggles label{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer;
+  padding:6px 12px;border-radius:8px;transition:background .15s,color .15s;
+}
+.toggles label:hover{background:var(--bg-2)}
+.toggles input{display:none}
+.toggles .sw{
+  width:34px;height:20px;border-radius:10px;background:var(--bg-3);
+  position:relative;transition:background .2s;flex-shrink:0;
+}
+.toggles .sw::after{
+  content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;
+  border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.15);
+  transition:transform .2s;
+}
+.toggles input:checked+.sw{background:var(--accent)}
+.toggles input:checked+.sw::after{transform:translateX(14px)}
+
+/* ── THEME SWITCHER ── */
+.theme-row{display:flex;gap:10px;margin-top:12px}
+.theme-dot{
+  width:32px;height:32px;border-radius:50%;border:3px solid transparent;
+  cursor:pointer;transition:transform .15s,border-color .2s;
+}
+.theme-dot:hover{transform:scale(1.15)}
+.theme-dot.on{border-color:var(--ink)}
+
+/* ── CONFIG EDITOR ── */
+.config-wrap{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:880px){.config-wrap{grid-template-columns:1fr}}
+.config-editor{
+  width:100%;min-height:220px;padding:16px;border:1px solid var(--bg-3);
+  border-radius:10px;background:var(--ink);color:#d4d4d4;font-family:var(--mono);
+  font-size:12.5px;line-height:1.65;resize:vertical;outline:none;
+}
+.config-editor:focus{border-color:var(--accent)}
+.config-editor .kw{color:#569cd6}
+.config-editor .str{color:#ce9178}
+.config-editor .num{color:#b5cea8}
+.config-editor .cmt{color:#6a9955}
+
+/* ── SECTION HEAD ── */
+h2.section-title{font-size:clamp(1.6rem,3.5vw,2.2rem);font-weight:800;letter-spacing:-.03em;margin-bottom:8px}
+.section-sub{color:var(--ink-2);font-size:1rem;margin-bottom:36px;max-width:500px}
+
+/* ── MODULES ── */
+.modules-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:760px){.modules-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.modules-grid{grid-template-columns:1fr}}
 .module-card{
-  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
-  padding:24px;transition:border-color .2s,box-shadow .2s;cursor:default;
+  padding:20px;border-radius:10px;border:1px solid var(--bg-3);
+  background:var(--bg);transition:border-color .2s,box-shadow .2s;
 }
-.module-card:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 2px 8px rgba(0,120,212,.08)}
-.module-icon{
-  width:36px;height:36px;border-radius:8px;display:grid;place-items:center;
-  font-size:16px;margin-bottom:14px;
-}
-.module-icon.blue{background:var(--accent-light);color:var(--accent)}
-.module-icon.green{background:rgba(16,185,129,.1);color:#059669}
-.module-icon.amber{background:rgba(245,158,11,.08);color:#d97706}
-.module-icon.purple{background:rgba(139,92,246,.1);color:#7c3aed}
-.module-icon.rose{background:rgba(244,63,94,.08);color:#e11d48}
-.module-icon.teal{background:rgba(20,184,166,.1);color:#0d9488}
-.module-card h3{font-size:15px;font-weight:600;margin-bottom:6px}
+.module-card:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.module-card h3{font-size:14px;font-weight:700;margin-bottom:4px}
 .module-card p{font-size:13px;color:var(--ink-2);line-height:1.55}
 
-/* ── Theme swatches ── */
-.themes{display:flex;gap:20px;flex-wrap:wrap;margin-top:24px}
-.theme-swatch{
-  width:80px;text-align:center;cursor:pointer;
-  border-radius:var(--radius);padding:12px 0;
-  border:2px solid transparent;transition:border-color .2s,transform .15s;
+/* ── FEATURES ── */
+.features{display:grid;gap:20px}
+.feature{
+  display:grid;grid-template-columns:36px 1fr;gap:16px;
+  padding:24px;border-radius:10px;border:1px solid var(--bg-3);background:var(--bg);
 }
-.theme-swatch:hover{transform:translateY(-2px)}
-.theme-swatch.active{border-color:var(--accent)}
-.theme-swatch .circle{
-  width:44px;height:44px;border-radius:50%;margin:0 auto 8px;
-  border:1px solid rgba(0,0,0,.08);
-}
-.theme-swatch .name{font-size:12px;font-weight:600;color:var(--ink-2)}
-
-/* ── Code blocks ── */
-.code-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:760px){.code-grid{grid-template-columns:1fr}}
-.code-block{
-  background:#1e1e1e;border-radius:var(--radius);overflow:hidden;
-  border:1px solid #333;
-}
-.code-head{
-  display:flex;align-items:center;gap:8px;padding:10px 14px;
-  border-bottom:1px solid #333;background:#252526;
-}
-.code-head span{font-family:var(--mono);font-size:11px;color:#858585}
-.code-head .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
-.code-block pre{
-  padding:16px;margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.65;
-  color:#d4d4d4;overflow-x:auto;
-}
-.code-block .kw{color:#569cd6}
-.code-block .str{color:#ce9178}
-.code-block .num{color:#b5cea8}
-.code-block .cmt{color:#6a9955}
-.code-block .fn{color:#dcdcaa}
-.code-block .type{color:#4ec9b0}
-.code-block .attr{color:#9cdcfe}
-.code-block .tag{color:#808080}
-
-/* ── Features list ── */
-.features{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
-@media(max-width:760px){.features{grid-template-columns:1fr;gap:32px}}
-.feature-list{display:grid;gap:20px}
-.feature-item{display:flex;gap:14px}
 .feature-num{
-  flex-shrink:0;width:24px;height:24px;border-radius:6px;
-  background:var(--accent-light);color:var(--accent);
-  font-size:12px;font-weight:700;display:grid;place-items:center;
+  font-family:var(--mono);font-size:13px;font-weight:700;color:var(--accent);
+  display:grid;place-items:center;background:var(--accent-light);border-radius:8px;
 }
-.feature-item h3{font-size:15px;font-weight:600;margin-bottom:3px}
-.feature-item p{font-size:13px;color:var(--ink-2)}
+.feature h3{font-size:15px;font-weight:700;margin-bottom:4px}
+.feature p{font-size:13.5px;color:var(--ink-2);line-height:1.6}
+
+/* ── CODE BLOCKS ── */
+.code-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.code-grid{grid-template-columns:1fr}}
+.code{background:var(--ink);border-radius:10px;overflow:hidden;border:1px solid #2a2a2a}
+.code-head{padding:10px 16px;border-bottom:1px solid #2a2a2a;font-family:var(--mono);font-size:11px;color:#888}
+.code pre{padding:16px;font-family:var(--mono);font-size:12.5px;line-height:1.65;color:#d4d4d4;overflow-x:auto}
+.code .kw{color:#569cd6}.code .str{color:#ce9178}.code .num{color:#b5cea8}
+.code .cmt{color:#6a9955}.code .fn{color:#dcdcaa}.code .type{color:#4ec9b0}
+.code .attr{color:#9cdcfe}.code .tag{color:#808080}
+
+/* ── INSTALL ── */
+.install-steps{display:grid;gap:12px;max-width:720px}
+.step{
+  display:flex;gap:16px;padding:20px 24px;border-radius:10px;
+  border:1px solid var(--bg-3);background:var(--bg);
+}
+.step-num{
+  flex-shrink:0;width:30px;height:30px;border-radius:8px;
+  background:var(--accent);color:#fff;font-size:13px;font-weight:800;
+  display:grid;place-items:center;font-family:var(--mono);
+}
+.step h3{font-size:14px;font-weight:700;margin-bottom:4px}
+.step p{font-size:13px;color:var(--ink-2);margin-bottom:6px}
+.step code{font-size:12px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.link{
+  font-size:12px;font-weight:600;padding:6px 14px;border-radius:8px;
+  border:1px solid var(--bg-3);color:var(--accent);transition:all .15s;
+}
+.link:hover{background:var(--accent-light);border-color:var(--accent);text-decoration:none}
 
 /* ── CTA ── */
-.cta{
-  text-align:center;padding:64px 0;
-}
-.cta h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;margin-bottom:12px}
+.cta{text-align:center;padding:60px 0 80px}
+.cta h2{font-size:clamp(1.6rem,3.5vw,2.4rem);font-weight:800;letter-spacing:-.03em;margin-bottom:12px}
 .cta p{color:var(--ink-2);margin-bottom:28px;font-size:1.05rem}
 .cta-btn{
-  display:inline-flex;align-items:center;gap:8px;
-  padding:12px 28px;background:var(--accent);color:#fff;
-  border-radius:var(--radius);font-size:14px;font-weight:600;
-  border:none;cursor:pointer;transition:background .15s,transform .1s;
+  padding:14px 36px;background:var(--ink);color:#fff;border:none;
+  border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;
+  transition:background .15s,transform .1s;
 }
-.cta-btn:hover{background:var(--accent-hover);text-decoration:none;transform:translateY(-1px)}
+.cta-btn:hover{transform:translateY(-2px);background:#222}
 .cta-btn:active{transform:translateY(0)}
-.cta-secondary{display:block;margin-top:12px;font-size:13px;color:var(--ink-3)}
 
-/* ── Footer ── */
-footer{border-top:1px solid var(--border);padding:24px 0;font-size:12px;color:var(--ink-3)}
-footer .container{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+/* ── FOOTER ── */
+footer{border-top:1px solid var(--bg-3);padding:20px 0;font-size:12px;color:var(--ink-3)}
+footer .container{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 footer a{color:var(--ink-3)}
 footer a:hover{color:var(--accent)}
 
-/* ── Animations ── */
-@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.animate{animation:fadeUp .5s ease both}
-.delay-1{animation-delay:.08s}.delay-2{animation-delay:.16s}.delay-3{animation-delay:.24s}
-@media(prefers-reduced-motion:reduce){.animate{animation:none}}
+/* ── Section spacing ── */
+.section{padding:72px 0}
+.section-alt{background:var(--bg-2)}
 </style>
 </head>
 <body>
 
-<nav>
+<!-- NAV -->
+<div class="top">
   <div class="container">
-    <div class="logo">
-      <span class="logo-icon"></span>
+    <div class="brand">
+      <svg viewBox="0 0 26 26" fill="none"><rect x="1" y="1" width="24" height="24" rx="6" fill="#0066ff"/><rect x="6" y="6" width="14" height="14" rx="3" stroke="#fff" stroke-width="2"/></svg>
       simple-table
     </div>
-    <div class="nav">
+    <div class="top-links">
       <a href="#modules">Модули</a>
       <a href="#themes">Темы</a>
-      <a href="#code">Код</a>
+      <a href="#config">Конфиг</a>
       <a href="#install">Установка</a>
     </div>
   </div>
-</nav>
+</div>
 
-<!-- ═══ Hero ═══ -->
+<!-- HERO -->
 <section class="hero">
   <div class="container">
     <div class="hero-grid">
       <div>
-        <div class="hero-badge animate">Angular 20 · PrimeNG 20 · Tailwind 4</div>
-        <h1 class="animate delay-1">Таблица, где<br>всё по модулям</h1>
-        <p class="hero-sub animate delay-2">
+        <h1>Таблица,<br>где всё <span>по модулям</span></h1>
+        <p class="hero-sub">
           Один компонент <strong>&lt;lib-simple-table&gt;</strong>. Фильтры, сортировка,
-          чекбоксы, прокрутка — включаются флагами в <code>tableConfig.modules</code>.
+          чекбоксы, прокрутка — включаются флагами. <code>tableConfig.modules</code> — и готово.
         </p>
-        <div class="install-row animate delay-3">
+        <div class="install">
           <code>ng add @inversion/simple-table</code>
-          <button onclick="navigator.clipboard.writeText('ng add @inversion/simple-table').then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='Копировать',1500)})">Копировать</button>
+          <button onclick="copyCmd(this,'ng add @inversion/simple-table')">Копировать</button>
         </div>
-        <div class="hero-stats animate delay-3">
-          <span><span class="dot"></span>7 модулей</span>
-          <span><span class="dot"></span>10 типов фильтров</span>
-          <span><span class="dot"></span>3 темы</span>
-          <span><span class="dot"></span>MIT</span>
+        <div class="badges">
+          <span class="badge">Angular 20+</span>
+          <span class="badge">PrimeNG 20</span>
+          <span class="badge">Tailwind 4</span>
+          <span class="badge">MIT</span>
         </div>
       </div>
 
-      <!-- Showcase table -->
-      <div class="showcase animate delay-2">
-        <div class="showcase-bar">
-          <span class="title">Договоры — 128 записей</span>
-          <div class="dots"><span></span><span></span><span></span></div>
+      <!-- Hero table -->
+      <div>
+        <div class="showcase" id="hero-table-wrap">
+          <div class="showcase-bar">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <span class="title">Договоры — 128</span>
+          </div>
+          <div id="hero-table-content"></div>
         </div>
-        <table class="showcase-table">
-          <thead>
-            <tr>
-              <th style="width:40px"></th>
-              <th>Номер</th>
-              <th>Статус</th>
-              <th class="num">Сумма</th>
-              <th>Дата</th>
-              <th>Заметка</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><span class="checkbox checked"></span></td>
-              <td><strong>Договор-2041</strong></td>
-              <td><span class="tag tag-green">Подписан</span></td>
-              <td class="num">1 240 000 ₽</td>
-              <td>12.08.2026</td>
-              <td class="truncate">Поставка оборудования по спецификации №3, включая монтаж</td>
-            </tr>
-            <tr>
-              <td><span class="checkbox checked"></span></td>
-              <td><strong>Договор-2040</strong></td>
-              <td><span class="tag tag-gray">Черновик</span></td>
-              <td class="num">480 500 ₽</td>
-              <td>09.08.2026</td>
-              <td class="truncate">Годовое обслуживание серверной инфраструктуры и лицензий</td>
-            </tr>
-            <tr>
-              <td><span class="checkbox"></span></td>
-              <td><strong>Договор-2037</strong></td>
-              <td><span class="tag tag-blue">На согласовании</span></td>
-              <td class="num">2 015 300 ₽</td>
-              <td>01.08.2026</td>
-              <td class="truncate">Ремонт кровли третьего корпуса с гарантией пять лет</td>
-            </tr>
-            <tr>
-              <td><span class="checkbox"></span></td>
-              <td><strong>Договор-2035</strong></td>
-              <td><span class="tag tag-gray">Отменён</span></td>
-              <td class="num">75 000 ₽</td>
-              <td>28.07.2026</td>
-              <td class="truncate">Разовая консультация по налоговому учёту</td>
-            </tr>
-            <tr>
-              <td><span class="checkbox"></span></td>
-              <td><strong>Договор-2033</strong></td>
-              <td><span class="tag tag-green">Подписан</span></td>
-              <td class="num">860 000 ₽</td>
-              <td>21.07.2026</td>
-              <td class="truncate">Закупка оргтехники для филиальной сети, доставка в регионы</td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="toggles" id="hero-toggles"></div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ═══ Modules ═══ -->
+<!-- MODULES -->
 <section class="section section-alt" id="modules">
   <div class="container">
-    <div style="margin-bottom:32px">
-      <h2 style="font-size:clamp(1.4rem,3vw,1.8rem);font-weight:700;letter-spacing:-.02em">Флаги вместо форков</h2>
-      <p style="color:var(--ink-2);margin-top:6px;max-width:480px">Каждый модуль — переключатель. Выключенный модуль не рендерится и не тянет обработчиков.</p>
-    </div>
-    <div class="module-grid">
-      <div class="module-card">
-        <div class="module-icon blue">⚡</div>
-        <h3>Фильтры</h3>
-        <p>10 типов полей: текст, select, autocomplete, date, daterange, number, currency, boolean. Строка сворачивается.</p>
+    <h2 class="section-title">Флаги вместо форков</h2>
+    <p class="section-sub">Выключенный модуль не рендерится. Включите — таблица изменится.</p>
+
+    <div class="toggles" id="module-toggles"></div>
+
+    <div class="showcase" style="margin-top:16px" id="module-table-wrap">
+      <div class="showcase-bar">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span class="title">Редакторы — 42</span>
       </div>
-      <div class="module-card">
-        <div class="module-icon green">↕</div>
-        <h3>Сортировка</h3>
-        <p>Клик по заголовку: asc → desc → сброс. Колонка без <code>sortable</code> не реагирует.</p>
-      </div>
-      <div class="module-card">
-        <div class="module-icon amber">☑</div>
-        <h3>Чекбоксы</h3>
-        <p>Колонка выбора и «Выбрать все» с позиционированием в шапке или в строке фильтров.</p>
-      </div>
-      <div class="module-card">
-        <div class="module-icon purple">◉</div>
-        <h3>Выбор строки</h3>
-        <p>Клик по строке выделяет её. Сбрасывает чекбоксы и наоборот.</p>
-      </div>
-      <div class="module-card">
-        <div class="module-icon teal">↓</div>
-        <h3>Бесконечная прокрутка</h3>
-        <p>Событие у низа списка. Зависит от <code>hasMore</code> и порога <code>scrollThreshold</code>.</p>
-      </div>
-      <div class="module-card">
-        <div class="module-icon rose">⋯</div>
-        <h3>Тулбар + хлебные крошки</h3>
-        <p>Кнопки слева/справа, навигация, свой слот под произвольное содержимое.</p>
-      </div>
+      <div id="module-table-content"></div>
     </div>
   </div>
 </section>
 
-<!-- ═══ Themes ═══ -->
+<!-- THEMES -->
 <section class="section" id="themes">
   <div class="container">
-    <div style="max-width:560px">
-      <h2 style="font-size:clamp(1.4rem,3vw,1.8rem);font-weight:700;letter-spacing:-.02em">Три темы и переменные</h2>
-      <p style="color:var(--ink-2);margin-top:6px">Тема — набор CSS-переменных на <code>.st-root</code>. Переопределите любую локально — без вилки стилей.</p>
+    <h2 class="section-title">Три темы</h2>
+    <p class="section-sub">CSS-переменные на <code>.st-root</code>. Переопределите любую — без вилки стилей.</p>
+
+    <div class="theme-row" id="theme-btns">
+      <div class="theme-dot on" data-t="default" style="background:#3b82f6" title="Default"></div>
+      <div class="theme-dot" data-t="ocean" style="background:#0891b2" title="Ocean"></div>
+      <div class="theme-dot" data-t="sunset" style="background:#ea580c" title="Sunset"></div>
     </div>
-    <div class="themes">
-      <div class="theme-swatch active" onclick="this.classList.add('active');document.querySelectorAll('.theme-swatch').forEach(s=>{if(s!==this)s.classList.remove('active')})">
-        <div class="circle" style="background:#3b82f6"></div>
-        <div class="name">Default</div>
+
+    <div class="showcase" style="margin-top:16px" id="theme-table-wrap">
+      <div class="showcase-bar">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span class="title">Контракты — 87</span>
       </div>
-      <div class="theme-swatch" onclick="this.classList.add('active');document.querySelectorAll('.theme-swatch').forEach(s=>{if(s!==this)s.classList.remove('active')})">
-        <div class="circle" style="background:#0891b2"></div>
-        <div class="name">Ocean</div>
-      </div>
-      <div class="theme-swatch" onclick="this.classList.add('active');document.querySelectorAll('.theme-swatch').forEach(s=>{if(s!==this)s.classList.remove('active')})">
-        <div class="circle" style="background:#ea580c"></div>
-        <div class="name">Sunset</div>
-      </div>
-      <div class="theme-swatch" onclick="this.classList.add('active');document.querySelectorAll('.theme-swatch').forEach(s=>{if(s!==this)s.classList.remove('active')})">
-        <div class="circle" style="background:linear-gradient(135deg,#3b82f6,#0891b2,#ea580c)"></div>
-        <div class="name">Своя</div>
-      </div>
+      <div id="theme-table-content"></div>
     </div>
-    <div style="margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
-      <div class="module-card" style="min-height:auto">
-        <h3 style="font-size:14px">Размеры</h3>
-        <p><code>small</code> · <code>standard</code> · <code>large</code></p>
+  </div>
+</section>
+
+<!-- CONFIG -->
+<section class="section section-alt" id="config">
+  <div class="container">
+    <h2 class="section-title">Описывается, а не рисуется</h2>
+    <p class="section-sub">Измените конфиг слева — таблица справа обновится.</p>
+
+    <div class="config-wrap">
+      <div>
+        <div class="config-editor" id="config-editor"></div>
       </div>
-      <div class="module-card" style="min-height:auto">
-        <h3 style="font-size:14px">Сетка</h3>
-        <p><code>gridlines</code> · <code>striped</code> · <code>height</code></p>
-      </div>
-      <div class="module-card" style="min-height:auto">
-        <h3 style="font-size:14px">Переменные</h3>
-        <p><code>--st-accent</code> · <code>--st-radius</code> · <code>--st-cell-padding</code> и другие</p>
+      <div>
+        <div class="showcase" id="config-table-wrap">
+          <div class="showcase-bar">
+            <div class="dots"><span></span><span></span><span></span></div>
+            <span class="title">Заявки — 56</span>
+          </div>
+          <div id="config-table-content"></div>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ═══ Code ═══ -->
-<section class="section section-alt" id="code">
+<!-- CODE -->
+<section class="section">
   <div class="container">
-    <div style="margin-bottom:32px">
-      <h2 style="font-size:clamp(1.4rem,3vw,1.8rem);font-weight:700;letter-spacing:-.02em">Описывается, а не рисуется</h2>
-      <p style="color:var(--ink-2);margin-top:6px">Колонка определяется объектом — тип, фильтр, сортировка, формат, обрезка текста.</p>
-    </div>
+    <h2 class="section-title">Код, который читается</h2>
+    <p class="section-sub">Колонка — объект. Тип, фильтр, сортировка, формат.</p>
+
     <div class="code-grid">
-      <div class="code-block">
-        <div class="code-head"><span class="dot"></span>columns.ts</div>
+      <div class="code">
+        <div class="code-head">columns.ts</div>
 <pre><span class="kw">const</span> columns: <span class="type">TableColumn</span>&lt;<span class="type">Contract</span>&gt;[] = [
   { field: <span class="str">'name'</span>,   header: <span class="str">'Номер'</span>,  sortable: <span class="kw">true</span> },
   { field: <span class="str">'status'</span>, header: <span class="str">'Статус'</span>,
@@ -412,11 +376,11 @@ footer a:hover{color:var(--accent)}
   { field: <span class="str">'date'</span>,   header: <span class="str">'Дата'</span>,
     type: <span class="str">'date'</span>, filter: <span class="str">'date'</span> },
   { field: <span class="str">'note'</span>,   header: <span class="str">'Заметка'</span>,
-    tooltip: <span class="str">'bubble'</span> }, <span class="cmt">// обрезка + подсказка</span>
+    tooltip: <span class="str">'bubble'</span> },
 ];</pre>
       </div>
-      <div class="code-block">
-        <div class="code-head"><span class="dot"></span>template.html</div>
+      <div class="code">
+        <div class="code-head">template.html</div>
 <pre>&lt;<span class="tag">lib-simple-table</span>
   <span class="attr">[tableData]</span>=<span class="str">"rows"</span>
   <span class="attr">[tableColumns]</span>=<span class="str">"columns"</span>
@@ -428,21 +392,21 @@ footer a:hover{color:var(--accent)}
   <span class="attr">(sortTable)</span>=<span class="str">"onSort($event)"</span>
   <span class="attr">(filterTable)</span>=<span class="str">"onFilter($event)"</span> /&gt;</pre>
       </div>
-      <div class="code-block">
-        <div class="code-head"><span class="dot"></span>buttons.ts</div>
+      <div class="code">
+        <div class="code-head">buttons.ts</div>
 <pre><span class="kw">const</span> buttons: <span class="type">TableButton</span>&lt;<span class="type">Contract</span>&gt;[] = [
   { key: <span class="str">'print'</span>, label: <span class="str">'Печать'</span>,
-    requires: <span class="str">'any'</span>,       <span class="cmt">// ≥ 1 строка</span>
+    requires: <span class="str">'any'</span>,
     command: (sel) => <span class="kw">this</span>.<span class="fn">print(sel)</span> },
   { key: <span class="str">'open'</span>, label: <span class="str">'Открыть'</span>,
-    requires: <span class="str">'one'</span>,       <span class="cmt">// ровно 1</span>
+    requires: <span class="str">'one'</span>,
     command: (sel) => <span class="kw">this</span>.<span class="fn">open(sel[0])</span> },
   { key: <span class="str">'new'</span>, label: <span class="str">'Создать'</span>,
     position: <span class="str">'right'</span>, requires: <span class="str">'none'</span> },
 ];</pre>
       </div>
-      <div class="code-block">
-        <div class="code-head"><span class="dot"></span>cell-template.html</div>
+      <div class="code">
+        <div class="code-head">cell-template.html</div>
 <pre>&lt;<span class="tag">ng-template</span> <span class="attr">stCell</span>=<span class="str">"status"</span>
              <span class="attr">let-row</span> <span class="attr">let-value</span>=<span class="str">"value"</span>&gt;
   &lt;<span class="tag">p-select</span> <span class="attr">[ngModel]</span>=<span class="str">"value"</span>
@@ -454,89 +418,437 @@ footer a:hover{color:var(--accent)}
   </div>
 </section>
 
-<!-- ═══ Features ═══ -->
+<!-- WHY -->
+<section class="section section-alt" id="why">
+  <div class="container">
+    <h2 class="section-title">Почему это удобно</h2>
+    <p class="section-sub">Каждое преимущество — реальная экономия часов разработки.</p>
+
+    <div class="features">
+      <div class="feature">
+        <div class="feature-num">01</div>
+        <div>
+          <h3>Local / Remote</h3>
+          <p><code>mode: 'local'</code> — таблица фильтрует и сортирует сама. <code>mode: 'remote'</code> — только шлёт события, хост обновляет данные с сервера. Один флаг — разная логика, один компонент.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-num">02</div>
+        <div>
+          <h3>10 типов фильтров</h3>
+          <p>Текст, select, autocomplete, multiselect, boolean, date, daterange, number, numberRange, currency. Каждый — нативный PrimeNG. Строка сворачивается, «Выбрать все» остаётся.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-num">03</div>
+        <div>
+          <h3>Многоуровневая шапка</h3>
+          <p>Группы колонок любой вложенности. <code>colspan</code> и <code>rowspan</code> считаются автоматически — из <code>headerGroups</code> или из <code>groupHeader</code> в колонке.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-num">04</div>
+        <div>
+          <h3>Кастомные ячейки</h3>
+          <p><code>&lt;ng-template stCell="field"&gt;</code> — вставляйте <code>p-select</code>, <code>p-button</code>, бейджи. В шаблон приходят <code>let-row</code>, <code>let-col</code>, <code>let-value</code>.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-num">05</div>
+        <div>
+          <h3>Signals API</h3>
+          <p>Всё состояние — сигналы. <code>table().service.configure({ modules: { checkbox: true } })</code>, <code>table().service.columns.set(newCols)</code> — настройка без изменения шаблона.</p>
+        </div>
+      </div>
+      <div class="feature">
+        <div class="feature-num">06</div>
+        <div>
+          <h3>Кнопки с условиями</h3>
+          <p><code>requires: 'none' | 'one' | 'any'</code> — таблица сама включает/выключает кнопки. Не нужно проверять <code>checkedRow.length</code> в каждом обработчике.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTALL -->
+<section class="section" id="install">
+  <div class="container">
+    <h2 class="section-title">Пошаговая установка</h2>
+    <p class="section-sub">Один из трёх способов — в зависимости от проекта.</p>
+
+    <div class="install-steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div>
+          <h3>ng add — автомат</h3>
+          <p>Schematics ставит зависимости, создаёт конфиг Tailwind, регистрирует стили и провайдер:</p>
+          <code>ng add @inversion/simple-table</code>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div>
+          <h3>Что делает schematics</h3>
+          <p>Устанавливает <code>primeng</code>, <code>@primeuix/themes</code>, <code>primeicons</code>, <code>tailwindcss</code>, <code>@tailwindcss/postcss</code>, <code>postcss</code>. Создаёт <code>.postcssrc.json</code>, <code>src/simple-table.css</code> с <code>@source</code>, вписывает стили в <code>angular.json</code>, добавляет <code>provideSimpleTable()</code> в <code>app.config.ts</code>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div>
+          <h3>Ручная установка</h3>
+          <code>npm install @inversion/simple-table primeng @primeuix/themes primeicons</code>
+          <p>Затем добавьте стили в <code>angular.json</code> и <code>provideSimpleTable()</code> в <code>app.config.ts</code>.</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div>
+          <h3>Глобальная конфигурация</h3>
+          <code>provideSimpleTable({ defaults: { size: 'small', locale: 'ru-RU' }, preset: Lara })</code>
+          <p>Одна настройка на приложение: размер, локаль, модули, тема PrimeNG.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="links">
+      <a class="link" href="https://angular.io/guide/schematics" target="_blank" rel="noopener">Angular Schematics ↗</a>
+      <a class="link" href="https://tailwindcss.com/docs" target="_blank" rel="noopener">Tailwind CSS v4 ↗</a>
+      <a class="link" href="https://primeng.org/" target="_blank" rel="noopener">PrimeNG ↗</a>
+      <a class="link" href="https://www.npmjs.com/package/@inversion/simple-table" target="_blank" rel="noopener">NPM ↗</a>
+      <a class="link" href="https://github.com/inversion/simple-table" target="_blank" rel="noopener">GitHub ↗</a>
+      <a class="link" href="https://storybook.js.org/" target="_blank" rel="noopener">Storybook v9 ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
 <section class="section">
   <div class="container">
-    <div style="margin-bottom:32px">
-      <h2 style="font-size:clamp(1.4rem,3vw,1.8rem);font-weight:700;letter-spacing:-.02em">Почему это удобно</h2>
-    </div>
-    <div class="features">
-      <div class="feature-list">
-        <div class="feature-item">
-          <div class="feature-num">1</div>
-          <div>
-            <h3>Local / Remote</h3>
-            <p>Таблица сама фильтрует данные или только шлёт события — хост управляет сервером.</p>
-          </div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-num">2</div>
-          <div>
-            <h3>Многоуровневая шапка</h3>
-            <p>Группы колонок любой вложенности с авто-расчётом colspan / rowspan.</p>
-          </div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-num">3</div>
-          <div>
-            <h3>Кастомные ячейки</h3>
-            <p><code>stCell</code> и <code>stHeader</code> — вставляйте любой контент: select, button, badge.</p>
-          </div>
-        </div>
-      </div>
-      <div class="feature-list">
-        <div class="feature-item">
-          <div class="feature-num">4</div>
-          <div>
-            <h3>Signals API</h3>
-            <p>Всё состояние в сигналах — настройка из кода без изменения шаблона.</p>
-          </div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-num">5</div>
-          <div>
-            <h3>ng add</h3>
-            <p>Схематик ставит зависимости, создаёт конфиг Tailwind, регистрирует стили и провайдер.</p>
-          </div>
-        </div>
-        <div class="feature-item">
-          <div class="feature-num">6</div>
-          <div>
-            <h3>PrimeNG интеграция</h3>
-            <p>Все фильтры — нативные компоненты PrimeNG. Тема PrimeNG настраивается через <code>provideSimpleTable</code>.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ═══ Install ═══ -->
-<section class="section section-alt" id="install">
-  <div class="container">
     <div class="cta">
-      <h2>Готово к установке</h2>
-      <p>Одна команда — зависимости, конфиг, стили, провайдер</p>
-      <button class="cta-btn" onclick="navigator.clipboard.writeText('ng add @inversion/simple-table').then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='Копировать команду',1500)})">
-        Копировать команду
+      <h2>Готово за 30 секунд</h2>
+      <p>Одна команда — таблица работает</p>
+      <button class="cta-btn" onclick="copyCmd(this,'ng add @inversion/simple-table')">
+        ng add @inversion/simple-table
       </button>
-      <span class="cta-secondary">или вручную: <code>npm install @inversion/simple-table primeng @primeuix/themes primeicons</code></span>
+      <p style="margin-top:16px;font-size:13px;color:var(--ink-3)">или: <code>npm install @inversion/simple-table primeng @primeuix/themes primeicons</code></p>
     </div>
   </div>
 </section>
 
-<!-- ═══ Footer ═══ -->
+<!-- FOOTER -->
 <footer>
   <div class="container">
-    <span>@inversion/simple-table 0.1.0 · MIT License</span>
+    <span>@inversion/simple-table 0.1.0 · MIT</span>
     <div>
       <a href="#modules">Модули</a> ·
       <a href="#themes">Темы</a> ·
-      <a href="#code">Код</a> ·
+      <a href="#config">Конфиг</a> ·
       <a href="#install">Установка</a>
     </div>
   </div>
 </footer>
 
+<script>
+/* ═══ Data ═══ */
+const contracts = [
+  { id:1,name:'Договор-2041',status:'signed',statusLabel:'Подписан',statusClass:'tag-green',sum:1240000,date:'12.08.2026',note:'Поставка оборудования по спецификации №3, включая монтаж' },
+  { id:2,name:'Договор-2040',status:'draft',statusLabel:'Черновик',statusClass:'tag-gray',sum:480500,date:'09.08.2026',note:'Годовое обслуживание серверной инфраструктуры' },
+  { id:3,name:'Договор-2037',status:'pending',statusLabel:'На согласовании',statusClass:'tag-blue',sum:2015300,date:'01.08.2026',note:'Ремонт кровли третьего корпуса с гарантией пять лет' },
+  { id:4,name:'Договор-2035',status:'cancelled',statusLabel:'Отменён',statusClass:'tag-gray',sum:75000,date:'28.07.2026',note:'Разовая консультация по налоговому учёту' },
+  { id:5,name:'Договор-2033',status:'signed',statusLabel:'Подписан',statusClass:'tag-green',sum:860000,date:'21.07.2026',note:'Закупка оргтехники для филиальной сети, доставка' },
+];
+
+const editors = [
+  { id:1,name:'Иванов А.В.',role:'Старший редактор',status:'active',statusLabel:'Активен',statusClass:'tag-green',rate:85000,date:'15.03.2025',note:'Портал новостей, full-time' },
+  { id:2,name:'Петрова М.С.',role:'Копирайтер',status:'active',statusLabel:'Активен',statusClass:'tag-green',rate:62000,date:'01.04.2025',note:'Блог, project-based' },
+  { id:3,name:'Сидоров К.Л.',role:'Дизайнер',status:'vacation',statusLabel:'В отпуске',statusClass:'tag-blue',rate:70000,date:'20.02.2025',note:'Маркетинг, part-time' },
+  { id:4,name:'Козлова Е.Н.',role:'Редактор',status:'inactive',statusLabel:'Неактивен',statusClass:'tag-gray',rate:55000,date:'10.01.2025',note:'Корпоративный раздел' },
+  { id:5,name:'Новиков Д.А.',role:'Верстальщик',status:'active',statusLabel:'Активен',statusClass:'tag-green',rate:68000,date:'05.05.2025',note:'Landing pages, freelance' },
+];
+
+const contracts2 = [
+  { id:1,name:'КТ-1042',client:'ООО "ТехноСтрой"',status:'draft',statusLabel:'Черновик',statusClass:'tag-gray',value:3400000,date:'01.09.2026',note:'Строительство склада класса B+' },
+  { id:2,name:'КТ-1039',client:'АО "Ресурс"',status:'signed',statusLabel:'Подписан',statusClass:'tag-green',value:890000,date:'28.08.2026',note:'Поставка промышленных фильтров' },
+  { id:3,name:'КТ-1035',client:'ИП Морозов',status:'pending',statusLabel:'На подписании',statusClass:'tag-blue',value:156000,date:'15.08.2026',note:'Консалтинг по логистике' },
+  { id:4,name:'КТ-1030',client:'ЗАО "Вектор"',status:'cancelled',statusLabel:'Отменён',statusClass:'tag-gray',value:2200000,date:'05.08.2026',note:'Модернизация цеха №4' },
+  { id:5,name:'КТ-1028',client:'ООО "Альфа"',status:'signed',statusLabel:'Подписан',statusClass:'tag-green',value:670000,date:'28.07.2026',note:'Лицензии ПО, годовое продление' },
+];
+
+const applications = [
+  { id:1,name:'Заявка-1042',dept:'Логистика',status:'active',statusLabel:'Активна',statusClass:'tag-green',amount:450000,date:'12.08.2026' },
+  { id:2,name:'Заявка-1039',dept:'IT',status:'pending',statusLabel:'На проверке',statusClass:'tag-blue',amount:1200000,date:'09.08.2026' },
+  { id:3,name:'Заявка-1035',dept:'HR',status:'active',statusLabel:'Активна',statusClass:'tag-green',amount:280000,date:'01.08.2026' },
+  { id:4,name:'Заявка-1030',dept:'Маркетинг',status:'closed',statusLabel:'Закрыта',statusClass:'tag-gray',amount:670000,date:'28.07.2026' },
+  { id:5,name:'Заявка-1028',dept:'Финансы',status:'pending',statusLabel:'На проверке',statusClass:'tag-blue',amount:95000,date:'21.07.2026' },
+];
+
+/* ═══ Utils ═══ */
+function fmt(n){return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,' ')+' ₽'}
+function copyCmd(b,t){navigator.clipboard.writeText(t).then(()=>{b.textContent='✓ Скопировано';setTimeout(()=>b.textContent='Копировать',1500)})}
+
+/* ═══ Table Engine ═══ */
+class T {
+  constructor(id, data, cols, mods) {
+    this.id = id;
+    this.el = document.getElementById(id);
+    this.data = data;
+    this.cols = cols;
+    this.mods = mods;
+    this.sortF = null; this.sortO = null;
+    this.checked = new Set();
+    this.active = null;
+    this.filtersOn = false;
+    this.fv = {};
+    this.render();
+  }
+  get rows() {
+    let r = [...this.data];
+    for (const k in this.fv) {
+      const v = this.fv[k].toLowerCase();
+      if (v) r = r.filter(x => String(x[k]??'').toLowerCase().includes(v));
+    }
+    if (this.sortF) r.sort((a,b) => {
+      const av=a[this.sortF], bv=b[this.sortF];
+      return typeof av==='number'&&typeof bv==='number' ? this.sortO*(av-bv) : this.sortO*String(av).localeCompare(String(bv));
+    });
+    return r;
+  }
+  setMods(m) {
+    this.mods = {...m}; this.render();
+  }
+  setTheme(t) {
+    this.el.dataset.theme = t;
+  }
+  toggleFilters() {
+    this.filtersOn = !this.filtersOn;
+    document.getElementById(this.id+'-frow').classList.toggle('hidden', !this.filtersOn);
+  }
+  getSelected() {
+    if (this.checked.size) return this.data.filter(r => this.checked.has(r.id));
+    if (this.active !== null) return this.data.filter(r => r.id === this.active);
+    return [];
+  }
+  count() { return this.checked.size || (this.active !== null ? 1 : 0); }
+
+  render() {
+    const m = this.mods;
+    let html = '<table class="st">';
+
+    // Header
+    html += '<thead><tr>';
+    if (m.checkbox) html += '<th style="width:34px"></th>';
+    for (const c of this.cols) {
+      const si = m.sorting ? `<span class="sort${this.sortF===c.field?' on':''}">${this.sortF===c.field?(this.sortO===1?'▲':'▼'):'⇅'}</span>` : '';
+      const sc = m.sorting ? ' sortable' : '';
+      html += `<th${sc} data-f="${c.field}">${si} ${c.header}</th>`;
+    }
+    html += '</tr></thead>';
+
+    // Filters
+    html += `<tbody id="${this.id}-frow" class="frow${this.filtersOn?'':' hidden'}">`;
+    if (m.checkbox) html += '<div></div>';
+    for (const c of this.cols) {
+      if (c.filterable) html += `<div><input placeholder="${c.ph||'…'}" data-f="${c.field}" value="${this.fv[c.field]||''}"></div>`;
+      else html += '<div></div>';
+    }
+    html += '</tbody>';
+
+    // Body
+    html += '<tbody>';
+    for (const row of this.rows) {
+      const ok = this.checked.has(row.id);
+      const oa = this.active === row.id;
+      html += `<tr data-id="${row.id}"${ok?' class="checked"':''}${oa?' class="active"':''}>`;
+      if (m.checkbox) html += `<td><div class="chk${ok?' on':''}" data-id="${row.id}"></div></td>`;
+      for (const c of this.cols) {
+        let v = row[c.field];
+        let cl = '';
+        if (c.field==='sum'||c.field==='rate'||c.field==='value'||c.field==='amount') cl='num';
+        if (c.field==='note') cl='trunc';
+        if (row.statusClass) v = `<span class="tag ${row.statusClass}">${row.statusLabel}</span>`;
+        html += `<td class="${cl}">${v}</td>`;
+      }
+      html += '</tr>';
+    }
+    html += '</tbody>';
+
+    // Footer
+    const n = this.count();
+    html += `<tfoot><tr><td colspan="99" style="display:flex;justify-content:space-between"><span>Выбрано ${n}</span><span>Всего ${this.data.length}</span></td></tr></tfoot>`;
+    html += '</table>';
+
+    // Toolbar
+    const bar = document.getElementById(this.id+'-bar');
+    bar.innerHTML = `
+      <div class="dots"><span></span><span></span><span></span></div>
+      <span class="title">${this.title}</span>
+      <div style="margin-left:auto;display:flex;gap:6px">
+        ${m.toolbar?`<button class="btn" data-action="print" data-id="${this.id}" ${n?'':'disabled'}>Печать</button>`:''}
+        ${m.refresh?'<button class="btn" data-action="refresh">Обновить</button>':''}
+        ${m.filters?'<button class="btn" data-action="filters">Фильтры</button>':''}
+      </div>`;
+
+    this.el.innerHTML = html;
+    this.bind();
+  }
+
+  bind() {
+    const m = this.mods;
+    // Sort
+    if (m.sorting) {
+      this.el.querySelectorAll('thead th[data-f]').forEach(th => {
+        th.onclick = () => {
+          const f = th.dataset.f;
+          this.sortF = f;
+          this.sortO = this.sortF===f ? (this.sortO===1?-1:1) : 1;
+          this.render();
+        };
+      });
+    }
+    // Filters toggle
+    const fb = this.el.closest('.showcase')?.querySelector(`[data-action="filters"]`);
+    // Bind in bar
+    const bar = document.getElementById(this.id+'-bar');
+    bar.querySelectorAll('.btn').forEach(btn => {
+      btn.onclick = () => {
+        if (btn.dataset.action==='filters') this.toggleFilters();
+        if (btn.dataset.action==='print') { const s=this.getSelected(); if(s.length) alert('Печать: '+s.map(r=>r.name).join(', ')); }
+      };
+    });
+    // Checkboxes
+    this.el.querySelectorAll('.chk').forEach(cb => {
+      cb.onclick = e => {
+        e.stopPropagation();
+        const id = parseInt(cb.dataset.id);
+        if (this.checked.has(id)) { this.checked.delete(id); cb.classList.remove('on'); }
+        else { this.checked.add(id); cb.classList.add('on'); this.active=null; }
+        this.render();
+      };
+    });
+    // Row click
+    if (m.rowSelect) {
+      this.el.querySelectorAll('tr[data-id]').forEach(tr => {
+        tr.onclick = () => {
+          const id = parseInt(tr.dataset.id);
+          this.el.querySelectorAll('tr.active').forEach(r=>r.classList.remove('active'));
+          this.active = this.active===id ? null : id;
+          this.render();
+        };
+      });
+    }
+    // Filter inputs
+    this.el.querySelectorAll('.frow input').forEach(inp => {
+      inp.oninput = () => {
+        this.fv[inp.dataset.f] = inp.value;
+        this.render();
+      };
+    });
+  }
+}
+
+/* ═══ Init ═══ */
+const hero = new T('hero-table', contracts, [
+  {field:'name',header:'Номер',filterable:true,ph:'Поиск…'},
+  {field:'statusLabel',header:'Статус',filterable:true,ph:'Статус'},
+  {field:'sum',header:'Сумма',filterable:false},
+  {field:'date',header:'Дата',filterable:true,ph:'Дата'},
+  {field:'note',header:'Заметка',filterable:true,ph:'Поиск…'},
+], {checkbox:true,sorting:true,filters:true,toolbar:true,refresh:true,rowSelect:true});
+hero.title = 'Договоры — 128';
+document.getElementById('hero-table-wrap').insertAdjacentHTML('beforeend', '<div id="hero-table-bar"></div>');
+hero.render();
+
+const mod = new T('module-table', editors, [
+  {field:'name',header:'Имя',filterable:true,ph:'Поиск…'},
+  {field:'role',header:'Роль',filterable:true,ph:'Роль'},
+  {field:'statusLabel',header:'Статус',filterable:true,ph:'Статус'},
+  {field:'rate',header:'Ставка',filterable:false},
+  {field:'date',header:'Дата',filterable:true,ph:'Дата'},
+  {field:'note',header:'Проект',filterable:true,ph:'Поиск…'},
+], {checkbox:true,sorting:true,filters:true,toolbar:true,refresh:true,rowSelect:true});
+mod.title = 'Редакторы — 42';
+document.getElementById('module-table-wrap').insertAdjacentHTML('beforeend', '<div id="module-table-bar"></div>');
+mod.render();
+
+const theme = new T('theme-table', contracts2, [
+  {field:'name',header:'Код',filterable:true,ph:'Поиск…'},
+  {field:'client',header:'Клиент',filterable:true,ph:'Клиент'},
+  {field:'statusLabel',header:'Статус',filterable:true,ph:'Статус'},
+  {field:'value',header:'Сумма',filterable:false},
+  {field:'date',header:'Дата',filterable:true,ph:'Дата'},
+  {field:'note',header:'Описание',filterable:true,ph:'Поиск…'},
+], {checkbox:false,sorting:true,filters:true,toolbar:true,refresh:true,rowSelect:true});
+theme.title = 'Контракты — 87';
+document.getElementById('theme-table-wrap').insertAdjacentHTML('beforeend', '<div id="theme-table-bar"></div>');
+theme.render();
+
+const cfg = new T('config-table', applications, [
+  {field:'name',header:'Номер',filterable:true,ph:'Поиск…'},
+  {field:'dept',header:'Отдел',filterable:true,ph:'Отдел'},
+  {field:'statusLabel',header:'Статус',filterable:true,ph:'Статус'},
+  {field:'amount',header:'Сумма',filterable:false},
+  {field:'date',header:'Дата',filterable:true,ph:'Дата'},
+], {checkbox:true,sorting:true,filters:true,toolbar:true,refresh:true,rowSelect:true});
+cfg.title = 'Заявки — 56';
+document.getElementById('config-table-wrap').insertAdjacentHTML('beforeend', '<div id="config-table-bar"></div>');
+cfg.render();
+
+/* ═══ Toggles ═══ */
+const mods = [
+  {key:'toolbar',label:'Тулбар'},{key:'refresh',label:'Обновить'},
+  {key:'sorting',label:'Сортировка'},{key:'filters',label:'Фильтры'},
+  {key:'checkbox',label:'Чекбоксы'},{key:'rowSelect',label:'Выбор строки'},
+];
+function mkToggles(cid, table) {
+  const c = document.getElementById(cid);
+  for (const m of mods) {
+    const checked = table.mods[m.key];
+    c.insertAdjacentHTML('beforeend', `<label><input type="checkbox" ${checked?'checked':''} data-m="${m.key}"><span class="sw"></span>${m.label}</label>`);
+  }
+  c.querySelectorAll('input').forEach(inp => {
+    inp.onchange = () => { table.mods[inp.dataset.m] = inp.checked; table.setMods(table.mods); };
+  });
+}
+mkToggles('hero-toggles', hero);
+mkToggles('module-toggles', mod);
+
+/* ═══ Theme ═══ */
+document.querySelectorAll('.theme-dot').forEach(d => {
+  d.onclick = () => {
+    document.querySelectorAll('.theme-dot').forEach(x=>x.classList.remove('on'));
+    d.classList.add('on');
+    theme.setTheme(d.dataset.t);
+  };
+});
+
+/* ═══ Config editor ═══ */
+const cfgText = `{
+  dataKey: 'id',
+  size: 'standard',
+  locale: 'ru-RU',
+  modules: {
+    toolbar: true,
+    refresh: true,
+    sorting: true,
+    filters: true,
+    checkbox: true,
+    rowSelect: true,
+    infiniteScroll: false,
+  },
+  height: 400,
+  gridlines: true,
+  striped: false,
+};`;
+const editor = document.getElementById('config-editor');
+editor.value = cfgText;
+editor.oninput = () => {
+  try {
+    const j = editor.value.replace(/'/g,'"').replace(/(\w+):/g,'" $1":').replace(/,\s*([}\]])/g,'$1');
+    const p = JSON.parse(j);
+    if (p.modules) cfg.setMods(p.modules);
+  } catch(e) {}
+};
+</script>
 </body>
 </html>

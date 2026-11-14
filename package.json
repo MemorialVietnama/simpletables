@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "build:lib": "ng build simple-table && tsc -p projects/simple-table/schematics/tsconfig.json",
+    "build:lib": "cmd /c \"npm --prefix projects/simple-table run build:css && ng build simple-table && tsc -p projects/simple-table/schematics/tsconfig.json && copy README.md dist\\simple-table\\ && copy LICENSE dist\\simple-table\\\"",
     "pack:lib": "npm run build:lib && cd dist/simple-table && npm pack",
     "storybook": "ng run simple-table:storybook",
     "build:storybook": "ng run simple-table:build-storybook",
