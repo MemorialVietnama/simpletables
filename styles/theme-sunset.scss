@@ -1,0 +1,18 @@
+// Тема «Sunset»: тёплая янтарно-коралловая.  <lib-simple-table [tableConfig]="{ theme: 'sunset' }" />
+@use 'tokens';
+
+.st-root.st-theme-sunset {
+  @include tokens.theme(
+    $bg: #fffdfa,
+    $border: #f1dfd0,
+    $text: #3b2417,
+    $text-secondary: #8a6a58,
+    $hover: #fff6ec,
+    $active: #ffe9d2,
+    $checked: #fff0e0,
+    $header-bg: #fdeede,
+    $header-text: #6b2f12,
+    $accent: #ea580c,
+    $radius: 12px
+  );
+}

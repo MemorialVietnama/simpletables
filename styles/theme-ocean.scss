@@ -1,0 +1,18 @@
+// Тема «Ocean»: холодная бирюзово-синяя.  <lib-simple-table [tableConfig]="{ theme: 'ocean' }" />
+@use 'tokens';
+
+.st-root.st-theme-ocean {
+  @include tokens.theme(
+    $bg: #ffffff,
+    $border: #cfe3ea,
+    $text: #0f2b3d,
+    $text-secondary: #587489,
+    $hover: #f0f9fc,
+    $active: #dff3f8,
+    $checked: #e6f6fa,
+    $header-bg: #e8f4f8,
+    $header-text: #0b3a52,
+    $accent: #0891b2,
+    $radius: 8px
+  );
+}

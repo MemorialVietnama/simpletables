@@ -1,0 +1,59 @@
+{
+  "name": "@youngv/simple-table",
+  "version": "0.1.0",
+  "description": "Универсальная таблица на PrimeNG 20 + Tailwind: один шаблон, переключаемые модули",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/youngv/simple-table.git"
+  },
+  "bugs": {
+    "url": "https://github.com/youngv/simple-table/issues"
+  },
+  "homepage": "https://github.com/youngv/simple-table",
+  "license": "MIT",
+  "main": "./fesm2022/simple-table.mjs",
+  "module": "fesm2022/youngv-simple-table.mjs",
+  "es2020": "./fesm2022/simple-table.mjs",
+  "es2015": "./fesm2015/simple-table.mjs",
+  "types": "./index.d.ts",
+  "typings": "index.d.ts",
+  "sideEffects": false,
+  "schematics": "./schematics/collection.json",
+  "ng-add": {
+    "save": "dependencies"
+  },
+  "peerDependencies": {
+    "@angular/common": "^20.0.0",
+    "@angular/core": "^20.0.0",
+    "@angular/forms": "^20.0.0",
+    "@angular/platform-browser": "^20.0.0",
+    "@primeuix/themes": "^1.2.0",
+    "primeicons": "^7.0.0",
+    "primeng": "^20.0.0",
+    "rxjs": "^7.8.0"
+  },
+  "dependencies": {
+    "tslib": "^2.8.0"
+  },
+  "files": [
+    "fesm2022",
+    "fesm2015",
+    "*.d.ts",
+    "*.d.ts.map",
+    "package.json",
+    "ng-package.json",
+    "styles",
+    "schematics",
+    "README.md",
+    "LICENSE"
+  ],
+  "exports": {
+    "./package.json": {
+      "default": "./package.json"
+    },
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./fesm2022/youngv-simple-table.mjs"
+    }
+  }
+}
