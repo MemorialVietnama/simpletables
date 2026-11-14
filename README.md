@@ -1,4 +1,4 @@
-# @YoungV/simple-table
+# @youngv/simple-table
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Angular](https://img.shields.io/badge/Angular-20+-dd0031)](https://angular.io/)
@@ -666,7 +666,6 @@ Storybook stories находятся в `projects/simple-table/stories/`:
 
 [MIT License](LICENSE)
 
-Copyright (c) 2025 youngv
 
 ---
 
