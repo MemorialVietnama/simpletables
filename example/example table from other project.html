@@ -1,0 +1,234 @@
+@if (tableFormGroup) {
+  <form [formGroup]="tableFormGroup">
+    <div [class]="cn(cx('container'))">
+      <div
+        [class]="cn(cx('scroll'))"
+        [style.height]="scrollHeight + 'px'"
+        infiniteScroll
+        [infiniteScrollDistance]="2"
+        [infiniteScrollThrottle]="50"
+        (scrolled)="onTableScroll()"
+        [scrollWindow]="false"
+      >
+        <p-table
+          #dt
+          class="p-datatable-gridlines"
+          [value]="tableData"
+          [columns]="tableColumns"
+          [dataKey]="dataKey"
+          [customSort]="true"
+          (sortFunction)="customSortFunction($event)"
+          [selectionMode]="'single'"
+          [(selection)]="selectedRow"
+          (onRowSelect)="onSelectRow($event)"
+          (onRowUnselect)="onUnselectRow()"
+          [loading]="isTableLoading"
+          scrollHeight="100%"
+          [size]="pTableSize"
+          [scrollable]="true"
+        >
+
+          <ng-template pTemplate="header" let-columns>
+            <tr>
+              @if (checkbox) {
+                <th [class]="cn(cx('headerCheckbox'))"></th>
+              }
+              @for (col of columns; track col.name + '-' + $index) {
+                @if (col.sortable) {
+                  <th
+                    pSortableColumn="{{ col.name }}"
+                    [class]="cn(cx('header', { col }))"
+                  >
+                    {{ col.title || '' }}
+                    <p-sortIcon field="{{ col.name }}"></p-sortIcon>
+                  </th>
+                } @else {
+                  <th [class]="cn(cx('header', { col }))">
+                    {{ col.title || '' }}
+                  </th>
+                }
+              }
+            </tr>
+
+            @if (showFilterRow) {
+              <tr>
+                @if (checkbox) {
+                  <th [class]="cn(cx('headerCheckbox'))">
+                    <p-checkbox
+                      [binary]="true"
+                      [(ngModel)]="isAllSelected"
+                      [ngModelOptions]="{ standalone: true }"
+                      [size]="'large'"
+                      (onChange)="onSelectAllChange($event)"
+                    />
+                  </th>
+                }
+
+                @for (col of columns; track col.name + '-' + $index) {
+                  @switch (col.type) {
+                    @case ('input') {
+                      <th [class]="cn(cx('header'))">
+                        <p-iconfield>
+                          <p-inputicon class="pi pi-search" />
+                          <input
+                            type="text"
+                            pInputText
+                            size="small"
+                            [formControlName]="col.name"
+                            (input)="onFilterChange()"
+                          />
+                        </p-iconfield>
+                      </th>
+                    }
+                    @case ('select') {
+                      <th [class]="cn(cx('header'))">
+                        <p-select
+                          [options]="col.options"
+                          optionLabel="label"
+                          appendTo="body"
+                          optionValue="value"
+                          placeholder="Все"
+                          [formControlName]="col.name"
+                          (onChange)="onFilterChange()"
+                        />
+                      </th>
+                    }
+                    @case ('date') {
+                      <th [class]="cn(cx('header'))">
+                        <p-date-picker
+                          appendTo="body"
+                          [showIcon]="true"
+                          [showClear]="true"
+                          (onClear)="onFilterChange()"
+                          [formControlName]="col.name"
+                        />
+                      </th>
+                    }
+                    @default {
+                      <th [class]="cn(cx('header'))"></th>
+                    }
+                  }
+                }
+              </tr>
+            }
+          </ng-template>
+
+          <ng-template pTemplate="body" let-row let-columns="columns">
+            <tr
+              [pSelectableRow]="row"
+              [class]="cn(cx('row', { row }))"
+            >
+              @if (checkbox) {
+                <td
+                  [class]="cn(cx('bodyCheckbox'))"
+                  (click)="$event.stopPropagation()"
+                >
+                  <p-checkbox
+                    [binary]="true"
+                    [ngModel]="isRowSelected(row)"
+                    [ngModelOptions]="{ standalone: true }"
+                    [size]="'large'"
+                    (onChange)="onSelectCheck($event, row)"
+                  />
+                </td>
+              }
+
+              @for (col of columns; track col.name + '-' + $index) {
+                <td [class]="cn(cx('body', { col }))">
+                  @if (col.tooltip) {
+                    @if (col.tooltipActionMode) {
+                      <div [class]="cn(cx('tdContainer'))">
+                        <div
+                          #textCellAction
+                          [class]="cn(cx('textTruncated'))"
+                          [title]="row[col.name]"
+                        >
+                          {{ row[col.name] || '' }}
+                        </div>
+                        @if (isTextOverflowing(textCellAction)) {
+                          <p-button
+                            (onClick)="onOpenInfo(row[col.name])"
+                            [size]="'small'"
+                            [icon]="tooltipActionIcon"
+                            class="info-btn"
+                          />
+                        }
+                      </div>
+                    } @else {
+                      <div
+                        #textCell
+                        [class]="cn(cx('textTruncated'))"
+                        [pTooltip]="row[col.name] || ''"
+                        [tooltipPosition]="tooltipBubblePosition"
+                        [tooltipDisabled]="isTextOverflowing(textCell) === false"
+                        showDelay="1000"
+                        hideDelay="300"
+                      >
+                        @if (col.type === 'date') {
+                          {{ formatIsoDate(row[col.name]) }}
+                        } @else {
+                          {{ row[col.name] || '' }}
+                        }
+                      </div>
+                    }
+                  } @else if (col.booleanIcon) {
+                    @if (row[col.name] === booleanTrue) {
+                      <div class="iconField">
+                        <i
+                          class="{{ booleanTrueIcon }} font-bold"
+                          style="font-size: 1.15rem"
+                        ></i>
+                      </div>
+                    } @else if (row[col.name] === booleanFalse) {
+                      <div class="iconField">
+                        <i
+                          class="{{ booleanFalseIcon }} font-bold"
+                          style="font-size: 1.15rem"
+                        ></i>
+                      </div>
+                    } @else {
+                      {{ row[col.name] || '' }}
+                    }
+                  } @else if (col.type === 'date') {
+                    {{ formatIsoDate(row[col.name]) }}
+                  } @else {
+                    {{ row[col.name] || '' }}
+                  }
+                </td>
+              }
+            </tr>
+          </ng-template>
+        </p-table>
+      </div>
+    </div>
+  </form>
+}
+
+<p-dialog
+  [(visible)]="isInfoDialog"
+  [modal]="true"
+  [style]="{ maxWidth: '1450px', minWidth: '400px' }"
+  [header]="infoHeader"
+  [draggable]="false"
+  [resizable]="false"
+  [focusTrap]="true"
+  [closeOnEscape]="true"
+  [closable]="false"
+>
+  <ng-template pTemplate="header">
+    <div class="dialogHeader">
+      <span class="font-bold text-xl">{{ infoHeader }}</span>
+      <p-button
+        size="small"
+        icon="pi pi-times"
+        severity="primary"
+        (onClick)="closeDialog()"
+      />
+    </div>
+  </ng-template>
+  <ng-template pTemplate="body">
+    <div class="p-2">
+      <p class="infoBody-text">{{ infoBody }}</p>
+    </div>
+  </ng-template>
+</p-dialog>

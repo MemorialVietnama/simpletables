@@ -1,0 +1,533 @@
+<p-confirmDialog [key]="confirmKey" [closable]="false" />
+<ng-template #iconsTpl let-col="col" let-row="row">
+  @for (icon of getCellIcons(col, row); track $index) {
+    <i
+      [class]="icon.icon + (icon.class ? ' ' + icon.class : '')"
+      [attr.title]="icon.title ?? null"
+    ></i>
+  }
+</ng-template>
+
+<!-- Кнопки в ячейке -->
+<ng-template
+  #actionsTpl
+  let-col="col"
+  let-row="row"
+  let-ri="ri"
+  let-parent="parent"
+>
+  <div class="table-cell-content">
+    @for (action of col.actions ?? []; track action.key) {
+      @if (isActionVisible(action, row, ri)) {
+        <button
+          pButton
+          type="button"
+          [icon]="action.icon ?? ''"
+          [label]="action.label ?? ''"
+          [class]="action.styleClass ?? ''"
+          [attr.title]="action.title ?? null"
+          [disabled]="isActionDisabled(action, row, ri)"
+          [loading]="action.loading ?? null"
+          (click)="onRowActionClick(action, col, row, ri, $event, parent)"
+        ></button>
+      }
+    }
+  </div>
+</ng-template>
+
+<!-- Кнопки в шапке колонки -->
+<ng-template #headerActionsTpl let-col="col">
+  <div class="table-header-content">
+    @for (action of col.headerActions ?? []; track action.key) {
+      @if (isActionVisible(action, undefined, -1)) {
+        <button
+          pButton
+          type="button"
+          [icon]="action.icon ?? ''"
+          [label]="action.label ?? ''"
+          [class]="action.styleClass ?? ''"
+          [attr.title]="action.title ?? null"
+          [disabled]="isActionDisabled(action, undefined, -1)"
+          (click)="onHeaderActionClick(action, col, $event)"
+        ></button>
+      }
+    }
+  </div>
+</ng-template>
+
+<p-table
+  #dt
+  [value]="viewData"
+  [columns]="visibleColumns"
+  [dataKey]="dataKey!"
+  [styleClass]="tableClass"
+  [tableStyleClass]="tableStyleClass"
+  [loading]="isTableLoading"
+  [scrollable]="scrollable"
+  [scrollHeight]="scrollHeight!"
+  [lazy]="lazy"
+  [lazyLoadOnInit]="false"
+  [customSort]="true"
+  (sortFunction)="onSortFunction($event)"
+  (onLazyLoad)="onLazyLoad($event)"
+  [selection]="selection"
+  (selectionChange)="onSelectionChange($event)"
+  [expandedRowKeys]="expandedRowKeys"
+  (onRowExpand)="rowExpand.emit($event.data)"
+  (onRowCollapse)="rowCollapse.emit($event.data)"
+>
+  @if (getTemplate("caption"); as captionTpl) {
+    <ng-template pTemplate="caption">
+      <ng-container *ngTemplateOutlet="captionTpl" />
+    </ng-template>
+  }
+
+  <!--  Шапка  -->
+  <ng-template pTemplate="header" let-columns>
+    <!--  Группы (многоуровневая шапка) -->
+    @for (group of headerGroups; track $index; let isFirst = $first) {
+      <tr>
+        @if (isFirst) {
+          @for (_ of [].constructor(leadingColumnsCount); track $index) {
+            <th [attr.rowspan]="headerGroups.length"></th>
+          }
+        }
+        @for (groupCell of group; track $index) {
+          <th
+            [attr.colspan]="groupCell.colspan ?? null"
+            [attr.rowspan]="groupCell.rowspan ?? null"
+            [ngClass]="groupCell.class ?? ''"
+          >
+            {{ groupCell.header }}
+          </th>
+        }
+      </tr>
+    }
+
+    <tr>
+      @if (expandable) {
+        <th></th>
+      }
+      @if (selectionMode) {
+        <th class="table-header j-center py-2">
+          @if (selectionMode === "multiple") {
+            <p-tableHeaderCheckbox />
+          }
+        </th>
+      }
+      @for (col of columns; track $index) {
+        @if (!col.headerSkip) {
+          <th
+            [ngClass]="col.headerClass ?? ''"
+            [style.width]="col.width ?? null"
+            [pSortableColumn]="col.sortField ?? col.field"
+            [pSortableColumnDisabled]="!col.sortable"
+          >
+            @if (getTemplate("header:" + col.field); as headerTpl) {
+              <ng-container
+                *ngTemplateOutlet="
+                  headerTpl;
+                  context: { $implicit: col, col: col }
+                "
+              />
+            } @else {
+              {{ col.header ?? "" }}
+            }
+            @if (col.sortable) {
+              <p-sortIcon [field]="col.sortField ?? col.field" />
+            }
+            <ng-container
+              *ngTemplateOutlet="headerActionsTpl; context: { col: col }"
+            />
+          </th>
+        }
+      }
+    </tr>
+
+    <!-- Строка фильтров -->
+    @if (hasFilterRow) {
+      <tr>
+        @for (_ of [].constructor(leadingColumnsCount); track $index) {
+          <th></th>
+        }
+        @for (col of columns; track $index) {
+          <th [ngClass]="col.headerClass ?? ''">
+            @if (col.filter; as filter) {
+              @switch (filter.type) {
+                @case ("text") {
+                  <input
+                    pInputText
+                    type="text"
+                    [value]="filters[col.field] ?? ''"
+                    [placeholder]="filter.placeholder ?? ''"
+                    (change)="onFilter(col.field, getInputValue($event))"
+                  />
+                }
+                @case ("select") {
+                  <p-dropdown
+                    [options]="filter.options ?? []"
+                    optionLabel="label"
+                    optionValue="value"
+                    appendTo="body"
+                    [placeholder]="filter.placeholder ?? ''"
+                    [ngModel]="filters[col.field] ?? null"
+                    [ngModelOptions]="{ standalone: true }"
+                    (onChange)="onFilter(col.field, $event.value)"
+                  />
+                }
+              }
+            }
+          </th>
+        }
+      </tr>
+    }
+  </ng-template>
+
+  <ng-template
+    pTemplate="body"
+    let-row
+    let-ri="rowIndex"
+    let-expanded="expanded"
+    let-columns="columns"
+  >
+    <tr [formGroup]="getRowFormGroup(ri)" [ngClass]="getRowCssClass(row, ri) + ' px-2'">
+      <!-- Контрол ячейки -->
+      <ng-template #cellControlTpl let-col="col" let-row="row" let-ri="ri">
+        @switch (col.type) {
+          @case ("input") {
+            @if (hasFormControl(ri, col.field)) {
+              <input
+                pInputText
+                [ngClass]="col.controlClass ?? ''"
+                type="text"
+                [formControlName]="col.field"
+                [placeholder]="col.placeholder ?? ''"
+                [readOnly]="!!col.readonly"
+              />
+            } @else {
+              <input
+                pInputText
+                [ngClass]="col.controlClass ?? ''"
+                type="text"
+                [ngModel]="row[col.field] || ''"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="onCellChange(col, row, ri, $event)"
+                [placeholder]="col.placeholder ?? ''"
+                [readOnly]="!!col.readonly"
+              />
+            }
+          }
+          @case ("number") {
+            @if (hasFormControl(ri, col.field)) {
+              <p-inputNumber
+                [ngClass]="col.controlClass ?? ''"
+                [formControlName]="col.field"
+                [readonly]="!!col.readonly"
+                [placeholder]="col.placeholder ?? ''"
+              />
+            } @else {
+              <p-inputNumber
+                [ngClass]="col.controlClass ?? ''"
+                [ngModel]="row[col.field] || 0"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="onCellChange(col, row, ri, $event)"
+                [readonly]="!!col.readonly"
+                [placeholder]="col.placeholder ?? ''"
+              />
+            }
+          }
+          @case ("dropdown") {
+            @if (hasFormControl(ri, col.field)) {
+              <p-dropdown
+                [ngClass]="col.controlClass ?? ''"
+                [formControlName]="col.field"
+                [options]="col.options ?? []"
+                [optionLabel]="col.optionLabel ?? 'label'"
+                [optionValue]="col.optionValue ?? 'value'"
+                [readonly]="!!col.readonly"
+                [placeholder]="col.placeholder ?? ''"
+                appendTo="body"
+              />
+            } @else {
+              <p-dropdown
+                [ngClass]="col.controlClass ?? ''"
+                [ngModel]="row[col.field]"
+                [ngModelOptions]="{ standalone: true }"
+                (ngModelChange)="onCellChange(col, row, ri, $event)"
+                [options]="col.options ?? []"
+                [optionLabel]="col.optionLabel ?? 'label'"
+                [optionValue]="col.optionValue ?? 'value'"
+                [readonly]="!!col.readonly"
+                [placeholder]="col.placeholder ?? ''"
+                appendTo="body"
+              />
+            }
+          }
+          @case ('autocomplete') {
+            @if (hasFormControl(ri, col.field)) {
+              <div>
+                <app-autocomplete
+                  [field]="col.optionLabel || 'name'"
+                  [label]="col.header || ''"
+                  [controlLabelId]="'ac-' + col.field + '-' + ri"
+                  [hiddenLabel]="true"
+                  [autoCompleteStyle]="col.autoCompleteStyle ?? ''"
+                  [placeholder]="col.placeholder ?? ''"
+                  [readonly]="!!col.readonly"
+                  [searchFn]="col.searchFn"
+                  [itemTemplate]="itemTpl"
+                  [formControlName]="col.field"
+                  (selected)="onCellSelect(col, row, ri, $event)"
+                  (cleared)="onCellClear(col, row, ri)"
+                >
+                  <ng-template #itemTpl let-item>
+                    @if (col.itemLabel) {
+                      {{ col.itemLabel(item) }}
+                    } @else if (col.optionLabel) {
+                      {{ item[col.optionLabel] }}
+                    } @else {
+                      {{ item }}
+                    }
+                  </ng-template>
+                </app-autocomplete>
+              </div>
+            } @else {
+              <div>
+                <app-autocomplete
+                  [field]="col.optionLabel || 'name'"
+                  [label]="col.header || ''"
+                  [controlLabelId]="'ac-' + col.field + '-' + ri"
+                  [hiddenLabel]="true"
+                  [autoCompleteStyle]="col.autoCompleteStyle ?? ''"
+                  [placeholder]="col.placeholder ?? ''"
+                  [readonly]="!!col.readonly"
+                  [searchFn]="col.searchFn"
+                  [itemTemplate]="itemTpl"
+                  [ngModel]="row[col.field]"
+                  (ngModelChange)="onCellChange(col, row, ri, $event)"
+                  (selected)="onCellSelect(col, row, ri, $event)"
+                  (cleared)="onCellClear(col, row, ri)"
+                >
+                  <ng-template #itemTpl let-item>
+                    @if (col.itemLabel) {
+                      {{ col.itemLabel(item) }}
+                    } @else if (col.optionLabel) {
+                      {{ item[col.optionLabel] }}
+                    } @else {
+                      {{ item }}
+                    }
+                  </ng-template>
+                </app-autocomplete>
+              </div>
+            }
+          }
+          @default {
+            <span
+              [pTooltip]="row[col.field] || ''"
+              [tooltipDisabled]="!isTextShortened(row[col.field] || '')"
+              [tooltipPosition]="tooltipBubblePosition"
+            >
+              {{ getShortText(row[col.field] || '') }}
+            </span>
+            {{ col.suffix ?? "" }}
+          }
+        }
+      </ng-template>
+
+      @if (expandable) {
+        <td class="px-1 py-2 text-center">
+          @if (isRowExpandable(row)) {
+            <button
+              pButton
+              type="button"
+              [pRowToggler]="row"
+              [icon]="expanded ? collapseIcon : expandIcon"
+              class="p-button-outlined p-button-secondary p-0 pt-1 pb-1"
+              [pRowTogglerDisabled]="isTableLoading"
+            ></button>
+          }
+        </td>
+      }
+
+      @if (selectionMode) {
+        <td class="table-header j-center py-1">
+          @if (selectionMode === "multiple") {
+            <p-tableCheckbox [value]="row" />
+          } @else {
+            <p-tableRadioButton [value]="row" />
+          }
+        </td>
+      }
+
+      @for (col of columns; track $index) {
+        <td
+          [ngClass]="getCellCssClass(row, col)"
+          [pEditableColumn]="row[col.field]" 
+          [pEditableColumnField]="col.field"
+          [pEditableColumnRowIndex]="ri"
+          [pEditableColumnDisabled]="!col.editOnClick"
+          (click)="onCellClick(col, row, ri)"
+        >
+          @if (getTemplate("cell:" + col.field); as cellTpl) {
+            <ng-container
+              *ngTemplateOutlet="
+                cellTpl;
+                context: {
+                  $implicit: row,
+                  row: row,
+                  col: col,
+                  index: ri,
+                  value: row[col.field],
+                }
+              "
+            />
+          } @else {
+            @if (col.type !== "actions") {
+              @if (col.editOnClick) {
+                <p-cellEditor>
+                  <ng-template pTemplate="input">
+                    <ng-container
+                      *ngTemplateOutlet="
+                        cellControlTpl;
+                        context: { col: col, row: row, ri: ri }
+                      "
+                    />
+                  </ng-template>
+                  <ng-template pTemplate="output">
+                    @if (col.type === "input" || col.type === "autocomplete") {
+                      <input
+                        pInputText
+                        type="text"
+                        [ngClass]="col.controlClass ?? ''"
+                        [value]="row[col.field] || ''"
+                        [placeholder]="col.placeholder ?? ''"
+                        [readOnly]="true"
+                      />
+                    } @else {
+                      {{ row[col.field] || '' }}{{ col.suffix ?? "" }}
+                    }
+                  </ng-template>
+                </p-cellEditor>
+              } @else {
+                <ng-container
+                  *ngTemplateOutlet="
+                    cellControlTpl;
+                    context: { col: col, row: row, ri: ri }
+                  "
+                />
+              }
+            }
+            <ng-container
+              *ngTemplateOutlet="iconsTpl; context: { col: col, row: row }"
+            />
+            <ng-container
+              *ngTemplateOutlet="
+                actionsTpl;
+                context: { col: col, row: row, ri: ri }
+              "
+            />
+          }
+        </td>
+      }
+    </tr>
+  </ng-template>
+
+  <!--  Раскрытие строки  -->
+  @if (expandable) {
+    <ng-template pTemplate="rowexpansion" let-row>
+      <tr class="row-expansion">
+        <td [attr.colspan]="totalColumnsCount" class="row-expansion__cell">
+          @if (getTemplate('expansion'); as expansionTpl) {
+            <ng-container
+              *ngTemplateOutlet="expansionTpl; context: { $implicit: row, row: row }"
+            />
+          } @else {
+            <div class="table-container">
+              <table class="expandedTable">
+                <thead>
+                  <tr>
+                    @for (col of expandColumns; track $index) {
+                      <th [ngClass]="col.headerClass ?? 'table-header'">
+                        <p>{{ col.header ?? '' }}</p>
+                      </th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (child of getChildren(row); track $index) {
+                    <tr>
+                      @for (col of expandColumns; track $index) {
+                        <td [ngClass]="getCellCssClass(child, col)">
+                          @if (col.type !== 'actions') {
+                            <p>{{ getDisplayText(child, col) }}{{ col.suffix ?? '' }}</p>
+                          }
+                          <ng-container
+                            *ngTemplateOutlet="iconsTpl; context: { col: col, row: child }"
+                          />
+                          <ng-container
+                            *ngTemplateOutlet="
+                              actionsTpl;
+                              context: {
+                                col: col,
+                                row: child,
+                                ri: $index,
+                                parent: row
+                              }
+                            "
+                          />
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          }
+        </td>
+      </tr>
+    </ng-template>
+  }
+
+  @if (emptyMessage || getTemplate("empty")) {
+    <ng-template pTemplate="emptymessage">
+      <tr>
+        <td [attr.colspan]="totalColumnsCount">
+          @if (getTemplate("empty"); as emptyTpl) {
+            <ng-container *ngTemplateOutlet="emptyTpl" />
+          } @else {
+            {{ emptyMessage }}
+          }
+        </td>
+      </tr>
+    </ng-template>
+  }
+
+  @if (getTemplate("summary"); as summaryTpl) {
+    <ng-template pTemplate="summary">
+      <ng-container *ngTemplateOutlet="summaryTpl" />
+    </ng-template>
+  }
+</p-table>
+
+<!--  Пагинатор  -->
+@if (paginator) {
+  <div [ngClass]="paginatorClass">
+    <p-paginator
+      [first]="first"
+      [rows]="rows"
+      [totalRecords]="totalRecordsCount"
+      [rowsPerPageOptions]="rowsPerPageOptions"
+      [showPageLinks]="showPageLinks"
+      [showFirstLastIcon]="showFirstLastIcon"
+      [showCurrentPageReport]="showCurrentPageReport"
+      [currentPageReportTemplate]="pageReportTemplate"
+      dropdownAppendTo="body"
+      (onPageChange)="onPageChange($event)"
+    />
+    @if (showTotalRows) {
+      <span [ngClass]="totalRowsClass"
+        >{{ totalRowsLabel }} {{ totalRecordsCount }}</span
+      >
+    }
+  </div>
+}

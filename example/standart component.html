@@ -1,0 +1,196 @@
+<div class="flex mx-3 items-center gap-4">
+  @if (showRefreshButton) {
+    <p-button
+      label="Обновить"
+      icon="pi pi-refresh"
+      (click)="onRefresh(dt)"
+    />
+  }
+  @for (addButt of tableButtons; track addButt.title) {
+    @if (addButt.title === 'Печать') {
+      <p-button
+        [disabled]="!(this.checkedRow.length >= 1 || this.selectedRow.length >= 1)"
+        [title]="addButt.title"
+        [label]="addButt.showLabel"
+        [icon]="addButt.icon"
+        (onClick)="addButt.command(selectedRow, checkedRow)" />
+    }
+    @else if (addButt.title !== 'Экспорт' && addButt.title !== 'Загрузка ДТ') {
+      <p-button
+        [disabled]="!(this.checkedRow.length === 1 || (this.selectedRow.length === 1 && this.checkedRow.length === 0))"
+        [title]="addButt.title"
+        [label]="addButt.showLabel"
+        [icon]="addButt.icon"
+        [loading]="eventService.getButtonLoad(addButt.title)()"
+        (onClick)="addButt.command()" />
+    }
+    @else if (addButt.title === 'Экспорт') {
+      <p-button
+        [title]="addButt.title"
+        [label]="addButt.showLabel"
+        [icon]="addButt.icon"
+        [loading]="eventService.getButtonLoad(addButt.title)()"
+        (onClick)="addButt.command()" />
+    }
+  }
+  @if (tableRoutes?.length) {
+    <div class="route-container">
+      <p-breadcrumb class="p-0" [model]="tableRoutes">
+        <ng-template pTemplate="item" let-item>
+          <a class="p-menuitem-link cursor-pointer" [routerLink]="item.routerLink || null">
+            <span class="font-semibold">{{ item.label }}</span>
+          </a>
+        </ng-template>
+      </p-breadcrumb>
+    </div>
+  }
+  <div class="flex items-center gap-4 ml-auto">
+    @for (addButt of tableButtons; track addButt.title) {
+      @switch (addButt.title) {
+        @case ('Загрузка ДТ') {
+          <p-button
+              [disabled]="addButt.disable"
+              [title]="addButt.title"
+              [label]="addButt.showLabel"
+              [icon]="addButt.icon"
+              (onClick)="addButt.command()"
+          />
+        }
+      }
+    }
+  </div>
+</div>
+<form [formGroup]="tableFormGroup">
+  <div class="table-container m-3">
+    <div class="scroll-container"
+         [style.height]="scrollHeight + 'px'"
+         infiniteScroll
+         [infiniteScrollDistance]="2"
+         [infiniteScrollThrottle]="50"
+         (scrolled)="onTableScroll()"
+         [scrollWindow]="false"
+    >
+      <p-table
+        #dt
+        class="p-datatable-sm p-datatable-gridlines"
+        [value]="tableData"
+        [columns]="tableColumns"
+        [dataKey]="dataKey"
+        (onSort)="onTableSort($event)"
+        [customSort]="true"
+        [selectionMode]="'single'"
+        [(selection)]="selectedRow"
+        (onRowSelect)="onRowSelect($event)"
+        (onRowUnselect)="onRowUnselect()"
+        [loading]="isTableLoading"
+        scrollHeight="100%"
+        [scrollable]="true">
+        <ng-template pTemplate="header" let-columns>
+          <tr>
+            @for (col of columns; track col.name) {
+              @if (col.type === "check") {
+                <th class="table-header {{col.style + ' ' +col.textAlign}}">
+              } @else {
+                <th
+                  pSortableColumn="{{col.name}}"
+                  class="table-header {{col.style + ' text-center'}}"
+                  [pTooltip]="col?.tooltipTitle ? (col.tooltipTitle || '') : null"
+                  tooltipPosition="bottom"
+                  showDelay="1000"
+                  hideDelay="300"
+                >
+                  {{ col.title }}
+                  <p-sortIcon field="{{col.name}}"></p-sortIcon>
+                </th>
+              }
+            }
+          </tr>
+          <tr>
+            @for (col of columns; track col.name) {
+              @switch (col.type) {
+                @case ('check') {
+                  <th class="table-header-checkbox table-checkbox-col">
+                      <p-checkbox
+                        [binary]="true"
+                        [(ngModel)]="isAllSelected"
+                        [ngModelOptions]="{standalone: true}"
+                        (onChange)="onSelectAllChange($event)">
+                      </p-checkbox>
+                  </th>
+                }
+                @case ('empty') {
+                  <th class="table-header" style="width: 3rem"></th>
+                }
+                @case ('input') {
+                  <th class="table-header">
+                    <p-iconfield>
+                      <p-inputicon class="pi pi-search"/>
+                      <input
+                        type="text"
+                        pInputText
+                        size="small"
+                        formControlName="{{col.name}}"
+                      >
+                    </p-iconfield>
+                  </th>
+                }
+                @case ('select') {
+                  <th class="table-header {{col.textAlign}}">
+                    <p-select
+                      [options]="col.options"
+                      optionLabel="label"
+                      optionValue="value"
+                      formControlName="{{col.name}}"
+                    />
+                  </th>
+                }
+                @case ('date') {
+                  <th class="table-header {{col.textAlign}}">
+                    <p-date-picker appendTo="body" [showIcon]="true" formControlName="{{col.name}}"/>
+                  </th>
+                }
+              }
+            }
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-row let-columns="columns">
+          <tr [pSelectableRow]="row">
+            @for (col of columns; track col.name) {
+              @if (col.type === 'check') {
+                <td [style]="col.style">
+                  <p-checkbox
+                    [binary]="true"
+                    [ngModel]="isRowSelected(row)"
+                    [ngModelOptions]="{standalone: true}"
+                    (onChange)="onSelectCheck($event, row)"
+                  />
+                </td>
+              } @else {
+                <td class="table-body {{col.textAlign}}"
+                    [pTooltip]="col.tooltip ? (row[col.name] || '') : null"
+                    tooltipPosition="top"
+                    showDelay="1000"
+                    hideDelay="300" >
+
+                  @if (col.booleanIcon) {
+                    @if (row[col.name] === 'YES') {
+                      <i class="pi pi-check font-bold" style="font-size: 1.15rem;"></i>
+                    } @else {
+                      <span></span>
+                    }
+                  } @else if (col.type === "date") {
+                      {{ formatIsoDate(row[col.name]) }}
+                    } @else if (col?.isNumFmt){
+                      {{ formatNumFunc(row[col.name]) }}
+                    } @else {
+                      {{ row[col.name] }}
+                    }
+                </td>
+              }
+            }
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+</form>

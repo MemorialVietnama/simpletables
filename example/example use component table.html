@@ -1,0 +1,16 @@
+<p-toast></p-toast>
+<app-simple-scroll-table
+    [tableData]="tableData"
+    [tableColumns]="tableColumns"
+    [tableType]="tableType"
+    [isTableLoading]="isTableLoading"
+    [tableButtons]="tableButtons"
+    [tableFormGroup]="tableFormGroup"
+    [selectRow]="'single'"
+    [dataKey]="'contractId'"
+    (scrollTable)="loadNextPage()"
+    (sortTable)="onSortTable($event)"
+    (refreshTable)="onRefreshTable($event)"
+    (selectRowChange)="onRowSelect($event)">
+</app-simple-scroll-table>
+<app-simple-dialog></app-simple-dialog>

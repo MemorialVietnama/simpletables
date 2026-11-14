@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "node",
+      "args": [
+        "node_modules\\@playwright\\mcp\\cli.js"
+      ]
+    },
+    "primeng": {
+      "command": "node",
+      "args": [
+        "node_modules\\@primeng\\mcp\\dist\\index.js"
+      ]
+    },
+    "context7": {
+      "httpUrl": "https://mcp.context7.com/mcp",
+      "headers": {}
+    }
+  },
+  "skills": {
+    "disabled": []
+  }
+}

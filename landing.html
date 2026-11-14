@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@inversion/simple-table — модульная таблица для Angular</title>
+<style>
+:root{
+  --ink:#1a1a1a;--ink-2:#5a5a5a;--ink-3:#8a8a8a;--ink-4:#b0b0b0;
+  --bg:#fafafa;--card:#fff;--border:#e5e5e5;--border-light:#f0f0f0;
+  --accent:#0078d4;--accent-hover:#106ebe;--accent-light:rgba(0,120,212,.08);
+  --accent-glow:rgba(0,120,212,.15);
+  --radius:8px;--radius-sm:4px;
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --mono:"Cascadia Code","Consolas","Courier New",monospace;
+  --max:1120px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);font-size:15px;line-height:1.6;color:var(--ink);background:var(--bg)}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code{font-family:var(--mono);font-size:.88em;background:var(--border-light);padding:.15em .35em;border-radius:3px}
+
+/* ── Layout ── */
+.container{max-width:var(--max);margin:0 auto;padding:0 32px}
+.section{padding:80px 0}
+.section-alt{background:#f5f5f5}
+
+/* ── Nav ── */
+nav{position:sticky;top:0;z-index:100;background:rgba(250,250,250,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+nav .container{display:flex;align-items:center;height:56px;gap:24px}
+.logo{font-weight:700;font-size:15px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.logo-icon{width:28px;height:28px;background:var(--accent);border-radius:6px;display:grid;place-items:center}
+.logo-icon::after{content:"";width:12px;height:12px;border:2px solid #fff;border-radius:2px}
+.nav{margin-left:auto;display:flex;gap:20px;font-size:13px;color:var(--ink-2)}
+.nav a{color:var(--ink-2);padding:4px 0;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
+.nav a:hover{color:var(--ink);border-color:var(--accent)}
+
+/* ── Hero ── */
+.hero{padding:88px 0 72px}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+@media(max-width:860px){.hero-grid{grid-template-columns:1fr;gap:40px}}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-3);border:1px solid var(--border);padding:4px 12px;border-radius:99px;margin-bottom:16px}
+.hero-badge em{font-style:normal;color:var(--accent)}
+h1{font-size:clamp(2rem,4.5vw,3.2rem);font-weight:700;letter-spacing:-.03em;line-height:1.08;margin-bottom:16px}
+.hero-sub{font-size:1.05rem;color:var(--ink-2);max-width:480px;margin-bottom:28px;line-height:1.65}
+.hero-sub strong{color:var(--ink);font-weight:600}
+
+.install-row{display:flex;align-items:stretch;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;max-width:340px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.install-row code{flex:1;padding:10px 14px;font-family:var(--mono);font-size:13px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.install-row button{padding:10px 18px;border:none;border-left:1px solid var(--border);background:var(--bg);font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;transition:background .15s}
+.install-row button:hover{background:var(--accent-light);color:var(--accent)}
+
+.hero-stats{display:flex;gap:24px;margin-top:24px;font-size:12px;color:var(--ink-3)}
+.hero-stats span{display:flex;align-items:center;gap:5px}
+.hero-stats .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0}
+
+/* ── Showcase table ── */
+.showcase{
+  border:1px solid var(--border);border-radius:var(--radius);
+  background:var(--card);overflow:hidden;
+  box-shadow:0 2px 12px rgba(0,0,0,.06),0 0 0 1px rgba(0,0,0,.03);
+}
+.showcase-bar{
+  display:flex;align-items:center;gap:6px;
+  padding:8px 12px;border-bottom:1px solid var(--border);background:var(--border-light);
+}
+.showcase-bar .title{font-size:12px;font-weight:600;color:var(--ink-2);flex:1}
+.showcase-bar .dots{display:flex;gap:6px}
+.showcase-bar .dots span{width:10px;height:10px;border-radius:50%;background:var(--ink-4)}
+.showcase-bar .dots span:nth-child(1){background:#ff5f57}
+.showcase-bar .dots span:nth-child(2){background:#febc2e}
+.showcase-bar .dots span:nth-child(3){background:#28c840}
+
+.showcase-table{width:100%;border-collapse:collapse}
+.showcase-table th{
+  text-align:left;padding:10px 14px;font-size:11px;font-weight:600;
+  color:var(--ink-3);text-transform:uppercase;letter-spacing:.04em;
+  border-bottom:1px solid var(--border);background:var(--border-light);
+}
+.showcase-table td{padding:10px 14px;font-size:13px;border-bottom:1px solid var(--border-light)}
+.showcase-table tr:last-child td{border-bottom:none}
+.showcase-table tr:hover td{background:var(--accent-light)}
+.showcase-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.showcase-table .tag{
+  display:inline-block;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:600;
+}
+.tag-green{background:rgba(16,185,129,.1);color:#059669}
+.tag-blue{background:var(--accent-light);color:var(--accent)}
+.tag-gray{background:var(--border-light);color:var(--ink-3)}
+.showcase-table .checkbox{
+  width:14px;height:14px;border:2px solid var(--border);border-radius:3px;
+  display:inline-grid;place-items:center;vertical-align:middle;
+}
+.showcase-table .checkbox.checked{background:var(--accent);border-color:var(--accent)}
+.showcase-table .checkbox.checked::after{
+  content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;
+  transform:rotate(-45deg) translateY(-1px);
+}
+.showcase-table .truncate{max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ── Modules grid ── */
+.module-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+@media(max-width:760px){.module-grid{grid-template-columns:1fr}}
+.module-card{
+  background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:24px;transition:border-color .2s,box-shadow .2s;cursor:default;
+}
+.module-card:hover{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 2px 8px rgba(0,120,212,.08)}
+.module-icon{
+  width:36px;height:36px;border-radius:8px;display:grid;place-items:center;
+  font-size:16px;margin-bottom:14px;
+}
+.module-icon.blue{background:var(--accent-light);color:var(--accent)}
+.module-icon.green{background:rgba(16,185,129,.1);color:#059669}
+.module-icon.amber{background:rgba(245,158,11,.08);color:#d97706}
+.module-icon.purple{background:rgba(139,92,246,.1);color:#7c3aed}
+.module-icon.rose{background:rgba(244,63,94,.08);color:#e11d48}
+.module-icon.teal{background:rgba(20,184,166,.1);color:#0d9488}
+.module-card h3{font-size:15px;font-weight:600;margin-bottom:6px}
+.module-card p{font-size:13px;color:var(--ink-2);line-height:1.55}
+
+/* ── Theme swatches ── */
+.themes{display:flex;gap:20px;flex-wrap:wrap;margin-top:24px}
+.theme-swatch{
+  width:80px;text-align:center;cursor:pointer;
+  border-radius:var(--radius);padding:12px 0;
+  border:2px solid transparent;transition:border-color .2s,transform .15s;
+}
+.theme-swatch:hover{transform:translateY(-2px)}
+.theme-swatch.active{border-color:var(--accent)}
+.theme-swatch .circle{
+  width:44px;height:44px;border-radius:50%;margin:0 auto 8px;
+  border:1px solid rgba(0,0,0,.08);
+}
+.theme-swatch .name{font-size:12px;font-weight:600;color:var(--ink-2)}
+
+/* ── Code blocks ── */
+.code-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.code-grid{grid-template-columns:1fr}}
+.code-block{
+  background:#1e1e1e;border-radius:var(--radius);overflow:hidden;
+  border:1px solid #333;
+}
+.code-head{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;
+  border-bottom:1px solid #333;background:#252526;
+}
+.code-head span{font-family:var(--mono);font-size:11px;color:#858585}
+.code-head .dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.code-block pre{
+  padding:16px;margin:0;font-family:var(--mono);font-size:12.5px;line-height:1.65;
+  color:#d4d4d4;overflow-x:auto;
+}
+.code-block .kw{color:#569cd6}
+.code-block .str{color:#ce9178}
+.code-block .num{color:#b5cea8}
+.code-block .cmt{color:#6a9955}
+.code-block .fn{color:#dcdcaa}
+.code-block .type{color:#4ec9b0}
+.code-block .attr{color:#9cdcfe}
+.code-block .tag{color:#808080}
+
+/* ── Features list ── */
+.features{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+@media(max-width:760px){.features{grid-template-columns:1fr;gap:32px}}
+.feature-list{display:grid;gap:20px}
+.feature-item{display:flex;gap:14px}
+.feature-num{
+  flex-shrink:0;width:24px;height:24px;border-radius:6px;
+  background:var(--accent-light);color:var(--accent);
+  font-size:12px;font-weight:700;display:grid;place-items:center;
+}
+.feature-item h3{font-size:15px;font-weight:600;margin-bottom:3px}
+.feature-item p{font-size:13px;color:var(--ink-2)}
+
+/* ── CTA ── */
+.cta{
+  text-align:center;padding:64px 0;
+}
+.cta h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:700;margin-bottom:12px}
+.cta p{color:var(--ink-2);margin-bottom:28px;font-size:1.05rem}
+.cta-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 28px;background:var(--accent);color:#fff;
+  border-radius:var(--radius);font-size:14px;font-weight:600;
+  border:none;cursor:pointer;transition:background .15s,transform .1s;
+}
+.cta-btn:hover{background:var(--accent-hover);text-decoration:none;transform:translateY(-1px)}
+.cta-btn:active{transform:translateY(0)}
+.cta-secondary{display:block;margin-top:12px;font-size:13px;color:var(--ink-3)}
+
+/* ── Footer ── */
+footer{border-top:1px solid var(--border);padding:24px 0;font-size:12px;color:var(--ink-3)}
+footer .container{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+footer a{color:var(--ink-3)}
+footer a:hover{color:var(--accent)}
+
+/* ── Animations ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.animate{animation:fadeUp .5s ease both}
+.delay-1{animation-delay:.08s}.delay-2{animation-delay:.16s}.delay-3{animation-delay:.24s}
+@media(prefers-reduced-motion:reduce){.animate{animation:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="logo">
+      <span class="logo-icon"></span>
+      simple-table
+    </div>
+    <div class="nav">
+      <a href="#modules">Модули</a>
+      <a href="#themes">Темы</a>
+      <a href="#code">Код</a>
+      <a href="#install">Установка</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══ Hero ═══ -->
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-badge animate">Angular 20 · PrimeNG 20 · Tailwind 4</div>
+        <h1 class="animate delay-1">Таблица, где<br>всё по модулям</h1>
+        <p class="hero-sub animate delay-2">
+          Один компонент <strong>&lt;lib-simple-table&gt;</strong>. Фильтры, сортировка,
+          чекбоксы, прокрутка — включаются флагами в <code>tableConfig.modules</code>.
+        </p>
+        <div class="install-row animate delay-3">
+          <code>ng add @inversion/simple-table</code>
+          <button onclick="navigator.clipboard.writeText('ng add @inversion/simple-table').then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='Копировать',1500)})">Копировать</button>
+        </div>
+        <div class="hero-stats animate delay-3">
+          <span><span class="dot"></span>7 модулей</span>
+          <span><span class="dot"></span>10 типов фильтров</span>
+          <span><span class="dot"></span>3 темы</span>
+          <span><span class="dot"></span>MIT</span>
+        </div>
+      </div>
+
+      <!-- Showcase table -->
+      <div class="showcase animate delay-2">
+        <div class="showcase-bar">
+          <span class="title">Договоры — 128 записей</span>
+          <div class="dots"><span></span><span></span><span></span></div>
+        </div>
+        <table class="showcase-table">
+          <thead>
+            <tr>
+              <th style="width:40px"></th>
+              <th>Номер</th>
+              <th>Статус</th>
+              <th class="num">Сумма</th>
+              <th>Дата</th>
+              <th>Заметка</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="checkbox checked"></span></td>
+              <td><strong>Договор-2041</strong></td>
+              <td><span class="tag tag-green">Подписан</span></td>
+              <td class="num">1 240 000 ₽</td>
+              <td>12.08.2026</td>
+              <td class="truncate">Поставка оборудования по спецификации №3, включая монтаж</td>
+            </tr>
+            <tr>
+              <td><span class="checkbox checked"></span></td>
+              <td><strong>Договор-2040</strong></td>
+              <td><span class="tag tag-gray">Черновик</span></td>
+              <td class="num">480 500 ₽</td>
+              <td>09.08.2026</td>
+              <td class="truncate">Годовое обслуживание серверной инфраструктуры и лицензий</td>
+            </tr>
+            <tr>
+              <td><span class="checkbox"></span></td>
+              <td><strong>Договор-2037</strong></td>
+              <td><span class="tag tag-blue">На согласовании</span></td>
+              <td class="num">2 015 300 ₽</td>
+              <td>01.08.2026</td>
+              <td class="truncate">Ремонт кровли третьего корпуса с гарантией пять лет</td>
+            </tr>
+            <tr>
+              <td><span class="checkbox"></span></td>
+              <td><strong>Договор-2035</strong></td>
+              <td><span class="tag tag-gray">Отменён</span></td>
+              <td class="num">75 000 ₽</td>
+              <td>28.07.2026</td>
+              <td class="truncate">Разовая консультация по налоговому учёту</td>
+            </tr>
+            <tr>
+              <td><span class="checkbox"></span></td>
+              <td><strong>Договор-2033</strong></td>
+              <td><span class="tag tag-green">Подписан</span></td>
+              <td class="num">860 000 ₽</td>
+              <td>21.07.2026</td>
+              <td class="truncate">Закупка оргтехники для филиальной сети, доставка в регионы</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Modules ═══ -->
+<section class="section section-alt" id="modules">
+  <div class="container">
+    <div style="margin-bottom:32px">
+      <h2 style="font-size:clamp(1.4rem,3vw,1.8rem);font-weight:700;letter-spacing:-.02em">Флаги вместо форков</h2>
+      <p style="color:var(--ink-2);margin-top:6px;max-width:480px">Каждый модуль — переключатель. Выключенный модуль не рендерится и не тянет обработчиков.</p>
+    </div>
+    <div class="module-grid">
+      <div class="module-card">
+        <div class="module-icon blue">⚡</div>
+        <h3>Фильтры</h3>
+        <p>10 типов полей: текст, select, autocomplete, date, daterange, number, currency, boolean. Строка сворачивается.</p>
+      </div>
+      <div class="module-card">
+        <div class="module-icon green">↕</div>
+        <h3>Сортировка</h3>
+        <p>Клик по заголовку: asc → desc → сброс. Колонка без <code>sortable</code> не реагирует.</p>
+      </div>
+      <div class="module-card">
+        <div class="module-icon amber">☑</div>
+        <h3>Чекбоксы</h3>
+        <p>Колонка выбора и «Выбрать все» с позиционированием в шапке или в строке фильтров.</p>
+      </div>
+      <div class="module-card">
+        <div class="module-icon purple">◉</div>
+        <h3>Выбор строки</h3>
+        <p>Клик по строке выделяет её. Сбрасывает чекбоксы и наоборот.</p>
+      </div>
+      <div class="module-card">
+        <div class="module-icon teal">↓</div>
+        <h3>Бесконечная прокрутка</h3>
+        <p>Событие у низа списка. Зависит от <code>hasMore</code> и порога <code>scrollThreshold</code>.</p>
+      </div>
+      <div class="module-card">
+        <div class="module-icon rose">⋯</div>
+        <h3>Тулбар + хлебные крошки</h3>
+        <p>Кнопки слева/справа, навигация, свой слот под произвольное содержимое.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Themes ═══ -->
+<section class="section" id="themes">
+  <div class="container">
+    <div style="max-width:560px">
+      <h2 style="font-size:clamp(1.4rem,3vw,1.8rem);font-weight:700;letter-spacing:-.02em">Три темы и переменные</h2>
+      <p style="color:var(--ink-2);margin-top:6px">Тема — набор CSS-переменных на <code>.st-root</code>. Переопределите любую локально — без вилки стилей.</p>
+    </div>
+    <div class="themes">
+      <div class="theme-swatch active" onclick="this.classList.add('active');document.querySelectorAll('.theme-swatch').forEach(s=>{if(s!==this)s.classList.remove('active')})">
+        <div class="circle" style="background:#3b82f6"></div>
+        <div class="name">Default</div>
+      </div>
+      <div class="theme-swatch" onclick="this.classList.add('active');document.querySelectorAll('.theme-swatch').forEach(s=>{if(s!==this)s.classList.remove('active')})">
+        <div class="circle" style="background:#0891b2"></div>
+        <div class="name">Ocean</div>
+      </div>
+      <div class="theme-swatch" onclick="this.classList.add('active');document.querySelectorAll('.theme-swatch').forEach(s=>{if(s!==this)s.classList.remove('active')})">
+        <div class="circle" style="background:#ea580c"></div>
+        <div class="name">Sunset</div>
+      </div>
+      <div class="theme-swatch" onclick="this.classList.add('active');document.querySelectorAll('.theme-swatch').forEach(s=>{if(s!==this)s.classList.remove('active')})">
+        <div class="circle" style="background:linear-gradient(135deg,#3b82f6,#0891b2,#ea580c)"></div>
+        <div class="name">Своя</div>
+      </div>
+    </div>
+    <div style="margin-top:28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+      <div class="module-card" style="min-height:auto">
+        <h3 style="font-size:14px">Размеры</h3>
+        <p><code>small</code> · <code>standard</code> · <code>large</code></p>
+      </div>
+      <div class="module-card" style="min-height:auto">
+        <h3 style="font-size:14px">Сетка</h3>
+        <p><code>gridlines</code> · <code>striped</code> · <code>height</code></p>
+      </div>
+      <div class="module-card" style="min-height:auto">
+        <h3 style="font-size:14px">Переменные</h3>
+        <p><code>--st-accent</code> · <code>--st-radius</code> · <code>--st-cell-padding</code> и другие</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Code ═══ -->
+<section class="section section-alt" id="code">
+  <div class="container">
+    <div style="margin-bottom:32px">
+      <h2 style="font-size:clamp(1.4rem,3vw,1.8rem);font-weight:700;letter-spacing:-.02em">Описывается, а не рисуется</h2>
+      <p style="color:var(--ink-2);margin-top:6px">Колонка определяется объектом — тип, фильтр, сортировка, формат, обрезка текста.</p>
+    </div>
+    <div class="code-grid">
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span>columns.ts</div>
+<pre><span class="kw">const</span> columns: <span class="type">TableColumn</span>&lt;<span class="type">Contract</span>&gt;[] = [
+  { field: <span class="str">'name'</span>,   header: <span class="str">'Номер'</span>,  sortable: <span class="kw">true</span> },
+  { field: <span class="str">'status'</span>, header: <span class="str">'Статус'</span>,
+    filter: <span class="str">'select'</span>, options: statuses },
+  { field: <span class="str">'sum'</span>,    header: <span class="str">'Сумма'</span>,
+    type: <span class="str">'number'</span>, align: <span class="str">'right'</span> },
+  { field: <span class="str">'date'</span>,   header: <span class="str">'Дата'</span>,
+    type: <span class="str">'date'</span>, filter: <span class="str">'date'</span> },
+  { field: <span class="str">'note'</span>,   header: <span class="str">'Заметка'</span>,
+    tooltip: <span class="str">'bubble'</span> }, <span class="cmt">// обрезка + подсказка</span>
+];</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span>template.html</div>
+<pre>&lt;<span class="tag">lib-simple-table</span>
+  <span class="attr">[tableData]</span>=<span class="str">"rows"</span>
+  <span class="attr">[tableColumns]</span>=<span class="str">"columns"</span>
+  <span class="attr">[isTableLoading]</span>=<span class="str">"loading"</span>
+  <span class="attr">[tableConfig]</span>=<span class="str">"{
+    dataKey: 'id',
+    modules: { checkbox: true }
+  }"</span>
+  <span class="attr">(sortTable)</span>=<span class="str">"onSort($event)"</span>
+  <span class="attr">(filterTable)</span>=<span class="str">"onFilter($event)"</span> /&gt;</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span>buttons.ts</div>
+<pre><span class="kw">const</span> buttons: <span class="type">TableButton</span>&lt;<span class="type">Contract</span>&gt;[] = [
+  { key: <span class="str">'print'</span>, label: <span class="str">'Печать'</span>,
+    requires: <span class="str">'any'</span>,       <span class="cmt">// ≥ 1 строка</span>
+    command: (sel) => <span class="kw">this</span>.<span class="fn">print(sel)</span> },
+  { key: <span class="str">'open'</span>, label: <span class="str">'Открыть'</span>,
+    requires: <span class="str">'one'</span>,       <span class="cmt">// ровно 1</span>
+    command: (sel) => <span class="kw">this</span>.<span class="fn">open(sel[0])</span> },
+  { key: <span class="str">'new'</span>, label: <span class="str">'Создать'</span>,
+    position: <span class="str">'right'</span>, requires: <span class="str">'none'</span> },
+];</pre>
+      </div>
+      <div class="code-block">
+        <div class="code-head"><span class="dot"></span>cell-template.html</div>
+<pre>&lt;<span class="tag">ng-template</span> <span class="attr">stCell</span>=<span class="str">"status"</span>
+             <span class="attr">let-row</span> <span class="attr">let-value</span>=<span class="str">"value"</span>&gt;
+  &lt;<span class="tag">p-select</span> <span class="attr">[ngModel]</span>=<span class="str">"value"</span>
+           <span class="attr">(ngModelChange)</span>=<span class="str">"row.status = $event"</span>
+           <span class="attr">[options]</span>=<span class="str">"statuses"</span> /&gt;
+&lt;/<span class="tag">ng-template</span>&gt;</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Features ═══ -->
+<section class="section">
+  <div class="container">
+    <div style="margin-bottom:32px">
+      <h2 style="font-size:clamp(1.4rem,3vw,1.8rem);font-weight:700;letter-spacing:-.02em">Почему это удобно</h2>
+    </div>
+    <div class="features">
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-num">1</div>
+          <div>
+            <h3>Local / Remote</h3>
+            <p>Таблица сама фильтрует данные или только шлёт события — хост управляет сервером.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-num">2</div>
+          <div>
+            <h3>Многоуровневая шапка</h3>
+            <p>Группы колонок любой вложенности с авто-расчётом colspan / rowspan.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-num">3</div>
+          <div>
+            <h3>Кастомные ячейки</h3>
+            <p><code>stCell</code> и <code>stHeader</code> — вставляйте любой контент: select, button, badge.</p>
+          </div>
+        </div>
+      </div>
+      <div class="feature-list">
+        <div class="feature-item">
+          <div class="feature-num">4</div>
+          <div>
+            <h3>Signals API</h3>
+            <p>Всё состояние в сигналах — настройка из кода без изменения шаблона.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-num">5</div>
+          <div>
+            <h3>ng add</h3>
+            <p>Схематик ставит зависимости, создаёт конфиг Tailwind, регистрирует стили и провайдер.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-num">6</div>
+          <div>
+            <h3>PrimeNG интеграция</h3>
+            <p>Все фильтры — нативные компоненты PrimeNG. Тема PrimeNG настраивается через <code>provideSimpleTable</code>.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Install ═══ -->
+<section class="section section-alt" id="install">
+  <div class="container">
+    <div class="cta">
+      <h2>Готово к установке</h2>
+      <p>Одна команда — зависимости, конфиг, стили, провайдер</p>
+      <button class="cta-btn" onclick="navigator.clipboard.writeText('ng add @inversion/simple-table').then(()=>{this.textContent='✓ Скопировано';setTimeout(()=>this.textContent='Копировать команду',1500)})">
+        Копировать команду
+      </button>
+      <span class="cta-secondary">или вручную: <code>npm install @inversion/simple-table primeng @primeuix/themes primeicons</code></span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ Footer ═══ -->
+<footer>
+  <div class="container">
+    <span>@inversion/simple-table 0.1.0 · MIT License</span>
+    <div>
+      <a href="#modules">Модули</a> ·
+      <a href="#themes">Темы</a> ·
+      <a href="#code">Код</a> ·
+      <a href="#install">Установка</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,344 @@
+<!-- Кнопка тулбара -->
+<ng-template #btn let-b>
+  <p-button
+    [attr.data-testid]="'st-btn-' + b.key"
+    [label]="b.label"
+    [icon]="b.icon"
+    [title]="b.title ?? b.label ?? ''"
+    [disabled]="service.isButtonDisabled(b)"
+    [loading]="service.isButtonLoading(b)"
+    (onClick)="service.runButton(b)"
+  />
+</ng-template>
+
+<!-- Кнопка сворачивания строки фильтров -->
+<ng-template #filtersToggle>
+  @if (service.filtersToggleVisible()) {
+    <p-button
+      data-testid="st-filters-toggle"
+      [class]="service.cls('filtersToggle')"
+      size="small"
+      [severity]="'secondary'"
+      [variant]="'text'"
+      [icon]="service.filtersCollapsed() ? cfg().icons.filtersExpand : cfg().icons.filtersCollapse"
+      [label]="cfg().labels.all"
+      [attr.aria-expanded]="!service.filtersCollapsed()"
+      (onClick)="service.toggleFilters()"
+    />
+  }
+</ng-template>
+
+<!-- Иконка + текст + кнопки внутри <th> -->
+<ng-template #thContent let-cell>
+  <div [class]="cell.layoutClass">
+    @if (service.buttonsAt(cell, 'left').length) {
+      <span [class]="service.cls('thButtons')">
+        @for (b of service.buttonsAt(cell, 'left'); track b.key) {
+          <ng-container *ngTemplateOutlet="headerBtn; context: { $implicit: b, cell: cell }" />
+        }
+      </span>
+    }
+    @if (cell.icon && cell.iconPosition === 'left') {
+      <i [class]="service.cls('thIcon', cell.icon)"></i>
+    }
+    @let tpl = headerTpl(cell.key);
+    @if (tpl) {
+      <ng-container *ngTemplateOutlet="tpl; context: { $implicit: cell.col ?? cell.group, col: cell.col, cell: cell }" />
+    } @else {
+      <span>{{ cell.text }}</span>
+    }
+    @if (cell.icon && cell.iconPosition === 'right') {
+      <i [class]="service.cls('thIcon', cell.icon)"></i>
+    }
+    <!-- Модуль: sorting (только колонки-листы) -->
+    @if (cell.col?.sortable && m().sorting) {
+      <i [class]="service.sortIcon(cell.col)" class="st-sort-icon ml-1" [class.st-sort-icon-active]="service.ariaSort(cell.col!) !== 'none'"></i>
+    }
+    @if (service.buttonsAt(cell, 'right').length) {
+      <span [class]="service.cls('thButtons')">
+        @for (b of service.buttonsAt(cell, 'right'); track b.key) {
+          <ng-container *ngTemplateOutlet="headerBtn; context: { $implicit: b, cell: cell }" />
+        }
+      </span>
+    }
+  </div>
+</ng-template>
+
+<!-- Кнопка активности в заголовке -->
+<ng-template #headerBtn let-b let-cell="cell">
+  <p-button
+    [attr.data-testid]="'st-th-btn-' + b.key"
+    [severity]="'secondary'"
+    [rounded]="true"
+    [text]="!b.label"
+    size="small"
+    [label]="b.label"
+    [icon]="b.icon"
+    [title]="b.title ?? b.label ?? ''"
+    [disabled]="!!b.disabled"
+    [loading]="service.isHeaderButtonLoading(b)"
+    (onClick)="service.runHeaderButton(cell, b, $event)"
+  />
+</ng-template>
+
+<!-- Модуль: toolbar -->
+@if (m().toolbar) {
+  <div [class]="service.cls('toolbar')">
+    @if (m().refresh) {
+      <p-button data-testid="st-refresh" icon="pi pi-refresh" [label]="cfg().labels.refresh" (onClick)="service.refresh()" />
+    }
+    @for (b of leftButtons(); track b.key) {
+      <ng-container *ngTemplateOutlet="btn; context: { $implicit: b }" />
+    }
+    @if (breadcrumb().length) {
+      <p-breadcrumb [model]="breadcrumb()" />
+    }
+    <ng-content select="[stToolbar]" />
+    <div [class]="service.cls('toolbarEnd')">
+      @if (cfg().filters.togglePosition === 'toolbar') {
+        <ng-container *ngTemplateOutlet="filtersToggle" />
+      }
+      @for (b of rightButtons(); track b.key) {
+        <ng-container *ngTemplateOutlet="btn; context: { $implicit: b }" />
+      }
+    </div>
+  </div>
+}
+
+@if (cfg().filters.togglePosition === 'top') {
+  <div class="flex justify-end px-3">
+    <ng-container *ngTemplateOutlet="filtersToggle" />
+  </div>
+}
+
+<p-table
+  [value]="service.rows()"
+  [columns]="service.orderedColumns()"
+  [dataKey]="cfg().dataKey"
+  [loading]="isTableLoading()"
+  [scrollable]="true"
+  [scrollHeight]="height()"
+  [size]="pSize()"
+  [showGridlines]="cfg().gridlines"
+  [stripedRows]="cfg().striped"
+>
+  <!-- ===== Шапка: многоуровневая, строки считает сервис ===== -->
+  <ng-template #header>
+    @for (row of service.headerRows(); track row.index) {
+      <tr>
+        @for (cell of row.cells; track cell.key + '-' + cell.level) {
+          <th
+            [class]="service.thClass(cell)"
+            [attr.colspan]="cell.colspan > 1 ? cell.colspan : null"
+            [attr.rowspan]="cell.rowspan > 1 ? cell.rowspan : null"
+            [attr.data-testid]="cell.kind === 'checkbox' ? 'st-th-checkbox' : 'st-th-' + cell.key"
+            [attr.aria-sort]="cell.col?.sortable && m().sorting ? service.ariaSort(cell.col!) : null"
+            [style.min-width]="cell.kind === 'column' ? service.leafWidth(cell.col!) : null"
+            (click)="cell.col ? service.toggleSort(cell.col) : null"
+          >
+            @if (cell.kind === 'checkbox') {
+              <!-- Модуль: checkbox. Если «выбрать все» перенесён в строку фильтров — в шапке пусто -->
+              @if (!service.checkAllInFilters()) {
+                <p-checkbox
+                  data-testid="st-check-all"
+                  [binary]="true"
+                  [ngModel]="service.allChecked()"
+                  (onChange)="service.checkAll($event.checked)"
+                />
+              }
+            } @else {
+              <ng-container *ngTemplateOutlet="thContent; context: { $implicit: cell }" />
+            }
+          </th>
+        }
+      </tr>
+    }
+
+    <!-- Модуль: filters -->
+    @if (service.showFiltersRow()) {
+      <tr data-testid="st-filters-row">
+        @if (m().checkbox) {
+          <th [class]="service.cls('thCheckbox')">
+            @if (service.checkAllInFilters()) {
+              <p-checkbox
+                data-testid="st-check-all"
+                [binary]="true"
+                [ngModel]="service.allChecked()"
+                (onChange)="service.checkAll($event.checked)"
+              />
+            }
+          </th>
+        }
+        @for (col of service.orderedColumns(); track col.field) {
+          <th [class]="service.cls('filterCell')">
+            @switch (col.filter) {
+              @case ('text') {
+                <p-iconfield>
+                  <p-inputicon class="pi pi-search" />
+                  <input
+                    pInputText
+                    type="text"
+                    size="small"
+                    [attr.data-testid]="'st-filter-' + col.field"
+                    [attr.aria-label]="col.header ?? col.field"
+                    [placeholder]="service.filterPlaceholder(col)"
+                    [ngModel]="service.filters()[col.field] ?? ''"
+                    (ngModelChange)="service.setFilter(col.field, $event)"
+                  />
+                </p-iconfield>
+              }
+              @case ('autocomplete') {
+                <p-autoComplete
+                  appendTo="body"
+                  optionLabel="label"
+                  optionValue="value"
+                  [attr.data-testid]="'st-filter-' + col.field"
+                  [attr.aria-label]="col.header ?? col.field"
+                  [suggestions]="suggestions(col)"
+                  [placeholder]="service.filterPlaceholder(col)"
+                  [minLength]="cfg().filters.autocompleteMinLength"
+                  [delay]="cfg().filters.autocompleteDelay"
+                  [typeahead]="false"
+                  [forceSelection]="!cfg().filters.autocompleteAllowAny"
+                  [showClear]="true"
+                  [dropdown]="true"
+                  (completeMethod)="onSuggest(col, $event.query)"
+                  [ngModel]="service.filterValue(col.field)"
+                  (ngModelChange)="service.setFilter(col.field, $event)"
+                />
+              }
+              @case ('select') {
+                <p-select
+                  appendTo="body"
+                  optionLabel="label"
+                  optionValue="value"
+                  [attr.data-testid]="'st-filter-' + col.field"
+                  [attr.aria-label]="col.header ?? col.field"
+                  [options]="col.options ?? []"
+                  [placeholder]="col.filterPlaceholder ?? cfg().labels.all"
+                  [showClear]="true"
+                  [ngModel]="service.filterValue(col.field)"
+                  (ngModelChange)="service.setFilter(col.field, $event)"
+                />
+              }
+              @case ('date') {
+                <p-datepicker
+                  appendTo="body"
+                  [attr.data-testid]="'st-filter-' + col.field"
+                  [attr.aria-label]="col.header ?? col.field"
+                  [showIcon]="true"
+                  [showClear]="true"
+                  [selectionMode]="cfg().filters.dateRange ? 'range' : 'single'"
+                  [ngModel]="service.filterValue(col.field)"
+                  (ngModelChange)="service.setFilter(col.field, $event)"
+                />
+              }
+              @case ('number') {
+                <p-inputnumber
+                  [attr.data-testid]="'st-filter-' + col.field"
+                  [attr.aria-label]="col.header ?? col.field"
+                  mode="decimal"
+                  [showButtons]="cfg().filters.numberShowButtons"
+                  [buttonLayout]="'stacked'"
+                  [showClear]="true"
+                  [useGrouping]="false"
+                  [placeholder]="service.filterPlaceholder(col)"
+                  [ngModel]="service.filterValue(col.field)"
+                  (ngModelChange)="service.setFilter(col.field, $event)"
+                />
+              }
+              @case ('currency') {
+                <p-inputnumber
+                  [attr.data-testid]="'st-filter-' + col.field"
+                  [attr.aria-label]="col.header ?? col.field"
+                  mode="currency"
+                  [currency]="col.currency ?? cfg().filters.currency"
+                  [locale]="cfg().locale"
+                  [minFractionDigits]="cfg().filters.currencyFractionDigits"
+                  [maxFractionDigits]="cfg().filters.currencyFractionDigits"
+                  [showButtons]="cfg().filters.numberShowButtons"
+                  [buttonLayout]="'stacked'"
+                  [showClear]="true"
+                  [placeholder]="service.filterPlaceholder(col)"
+                  [ngModel]="service.filterValue(col.field)"
+                  (ngModelChange)="service.setFilter(col.field, $event)"
+                />
+              }
+            }
+          </th>
+        }
+      </tr>
+    }
+  </ng-template>
+
+  <!-- ===== Тело ===== -->
+  <ng-template #body let-row>
+    <tr data-testid="st-row" [class]="service.rowClass(row)" (click)="service.select(row)">
+      @if (m().checkbox) {
+        <td [class]="service.cls('tdCheckbox')" (click)="$event.stopPropagation()">
+          <p-checkbox
+            data-testid="st-check-row"
+            [binary]="true"
+            [ngModel]="service.isChecked(row)"
+            (onChange)="service.check(row, $event.checked)"
+          />
+        </td>
+      }
+      @for (col of service.orderedColumns(); track col.field) {
+        <td
+          [class]="service.cls('td', align(col) + ' ' + (col.class ?? ''))"
+          [attr.data-testid]="'st-cell-' + col.field"
+          [style.min-width]="service.leafWidth(col)"
+        >
+          @let tpl = cellTpl(col.field);
+          @let text = service.text(row, col);
+          @if (tpl) {
+            <ng-container *ngTemplateOutlet="tpl; context: { $implicit: row, row: row, col: col, value: service.value(row, col) }" />
+          } @else if (col.type === 'boolean') {
+            <i [class]="service.isTrue(row, col) ? cfg().icons.yes : cfg().icons.no"></i>
+          } @else if (col.tooltip === 'dialog') {
+            <div class="flex items-center gap-2">
+              <span [class]="service.cls('truncated')">{{ service.short(text) }}</span>
+              @if (service.isLong(text)) {
+                <p-button data-testid="st-info-btn" size="small" [icon]="cfg().icons.info" (onClick)="openInfo(text); $event.stopPropagation()" />
+              }
+            </div>
+          } @else if (col.tooltip === 'bubble') {
+            <span
+              [class]="service.cls('truncated')"
+              [pTooltip]="text"
+              [tooltipDisabled]="!service.isLong(text)"
+              showDelay="500"
+              tooltipPosition="top"
+              >{{ service.short(text) }}</span
+            >
+          } @else {
+            {{ text }}
+          }
+        </td>
+      }
+    </tr>
+  </ng-template>
+
+  <ng-template #emptymessage>
+    <tr>
+      <td [attr.colspan]="colspan()" class="st-empty" data-testid="st-empty">
+        <div [class]="service.cls('emptyMessage')">
+          <i [class]="cfg().icons.empty" class="st-empty-message-icon" aria-hidden="true"></i>
+          <span class="st-empty-message-text">{{ cfg().labels.empty }}</span>
+        </div>
+      </td>
+    </tr>
+  </ng-template>
+</p-table>
+
+@if (cfg().filters.togglePosition === 'bottom') {
+  <div class="flex justify-end px-3">
+    <ng-container *ngTemplateOutlet="filtersToggle" />
+  </div>
+}
+
+<!-- Модуль: tooltip в режиме dialog -->
+<p-dialog [(visible)]="infoOpen" [modal]="true" [header]="cfg().labels.info" [draggable]="false" [style]="{ width: '40rem', maxWidth: '95vw' }">
+  <p data-testid="st-info-text" class="whitespace-pre-wrap">{{ infoText() }}</p>
+</p-dialog>

@@ -1,0 +1,60 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "newProjectRoot": "projects",
+  "projects": {
+    "simple-table": {
+      "projectType": "library",
+      "root": "projects/simple-table",
+      "sourceRoot": "projects/simple-table/src",
+      "prefix": "lib",
+      "architect": {
+        "build": {
+          "builder": "@angular/build:ng-packagr",
+          "options": {
+            "project": "projects/simple-table/ng-package.json"
+          },
+          "configurations": {
+            "production": {
+              "tsConfig": "projects/simple-table/tsconfig.lib.prod.json"
+            },
+            "development": {
+              "tsConfig": "projects/simple-table/tsconfig.lib.json"
+            }
+          },
+          "defaultConfiguration": "production"
+        },
+        "storybook": {
+          "builder": "@storybook/angular:start-storybook",
+          "options": {
+            "configDir": "projects/simple-table/.storybook",
+            "tsConfig": "projects/simple-table/.storybook/tsconfig.json",
+            "compodoc": false,
+            "port": 6006,
+            "styles": [
+              "node_modules/primeicons/primeicons.css",
+              "projects/simple-table/.storybook/storybook.css"
+            ],
+            "browserTarget": "simple-table:build:development"
+          }
+        },
+        "build-storybook": {
+          "builder": "@storybook/angular:build-storybook",
+          "options": {
+            "configDir": "projects/simple-table/.storybook",
+            "tsConfig": "projects/simple-table/.storybook/tsconfig.json",
+            "compodoc": false,
+            "outputDir": "storybook-static",
+            "styles": [
+              "node_modules/primeicons/primeicons.css",
+              "projects/simple-table/.storybook/storybook.css"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "cli": {
+    "analytics": "d2379282-b189-4cf2-bb5e-57ac58becaf7"
+  }
+}

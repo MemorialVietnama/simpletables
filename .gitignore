@@ -1,0 +1,15 @@
+node_modules
+dist
+storybook-static
+out-tsc
+test-results
+playwright-report
+.angular
+.example
+.landing.html
+.primeng-mcp.cmd
+run-styorybook.bat
+storybook.log
+test-mcp.js
+skill-local
+kodacli

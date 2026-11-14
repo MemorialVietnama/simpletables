@@ -1,0 +1,85 @@
+@use 'sass:map';
+
+// ═══════════════════════════════════════════════════════════
+//  Токены SimpleTable: цвета тем и размеры.
+//  Подключается в файлах тем:  @use 'tokens';
+// ═══════════════════════════════════════════════════════════
+
+/// Цветовая тема. Все аргументы необязательны — не заданные берутся из базовой темы.
+@mixin theme(
+  $bg: #ffffff,
+  $border: #e2e8f0,
+  $text: #1e293b,
+  $text-secondary: #64748b,
+  $hover: #f8fafc,
+  $active: #eff6ff,
+  $checked: #eff6ff,
+  $header-bg: #f8fafc,
+  $header-text: $text,
+  $accent: #3b82f6,
+  $radius: 6px,
+  $font: (-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif)
+) {
+  --st-bg: #{$bg};
+  --st-border: #{$border};
+  --st-text: #{$text};
+  --st-text-secondary: #{$text-secondary};
+  --st-hover: #{$hover};
+  --st-active: #{$active};
+  --st-checked: #{$checked};
+  --st-header-bg: #{$header-bg};
+  --st-header-text: #{$header-text};
+  --st-toolbar-bg: #{$header-bg};
+  --st-accent: #{$accent};
+  --st-radius: #{$radius};
+  --st-font: #{$font};
+}
+
+/// Размеры: шрифт и отступы всех частей таблицы
+$sizes: (
+  small: (
+    cell-padding: 0.25rem 0.5rem,
+    cell-font-size: 0.75rem,
+    header-font-size: 0.6875rem,
+    filter-font-size: 0.6875rem,
+    filter-padding: 0.2rem 0.375rem,
+    toolbar-padding: 0.375rem 0.5rem,
+    toolbar-gap: 0.5rem,
+    button-font-size: 0.75rem,
+    button-padding: 0.25rem 0.5rem,
+    icon-size: 0.75rem,
+    empty-icon-size: 2rem,
+  ),
+  standard: (
+    cell-padding: 0.5rem 0.75rem,
+    cell-font-size: 0.875rem,
+    header-font-size: 0.8125rem,
+    filter-font-size: 0.8125rem,
+    filter-padding: 0.3rem 0.5rem,
+    toolbar-padding: 0.625rem 0.75rem,
+    toolbar-gap: 0.75rem,
+    button-font-size: 0.8125rem,
+    button-padding: 0.35rem 0.75rem,
+    icon-size: 0.875rem,
+    empty-icon-size: 2.5rem,
+  ),
+  large: (
+    cell-padding: 0.75rem 1rem,
+    cell-font-size: 1rem,
+    header-font-size: 0.9375rem,
+    filter-font-size: 0.9375rem,
+    filter-padding: 0.4rem 0.625rem,
+    toolbar-padding: 0.875rem 1rem,
+    toolbar-gap: 1rem,
+    button-font-size: 0.9375rem,
+    button-padding: 0.5rem 1rem,
+    icon-size: 1rem,
+    empty-icon-size: 3rem,
+  ),
+);
+
+@mixin size($name) {
+  @each $key, $value in map.get($sizes, $name) {
+    --st-#{$key}: #{$value};
+  }
+}

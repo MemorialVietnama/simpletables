@@ -1,4 +1,4 @@
-# @inversion/simple-table
+# @YoungV/simple-table
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Angular](https://img.shields.io/badge/Angular-20+-dd0031)](https://angular.io/)
@@ -69,10 +69,10 @@
 
 ```bash
 # Вариант 1: Schematics (рекомендуется)
-ng add @inversion/simple-table
+ng add @youngv/simple-table
 
 # Вариант 2: Ручная установка
-npm install @inversion/simple-table primeng @primeuix/themes primeicons
+npm install @youngv/simple-table primeng @primeuix/themes primeicons
 ```
 
 Schematics автоматически:
@@ -86,7 +86,7 @@ Schematics автоматически:
 
 ```ts
 import { Component, viewChild } from '@angular/core';
-import { SimpleTable, TableColumn } from '@inversion/simple-table';
+import { SimpleTable, TableColumn } from '@youngv/simple-table';
 
 interface User {
   id: number;
@@ -394,7 +394,7 @@ buttons: TableButton<Contract>[] = [
 
 ```ts
 import { viewChild, Component } from '@angular/core';
-import { SimpleTable } from '@inversion/simple-table';
+import { SimpleTable } from '@youngv/simple-table';
 
 @Component({/* ... */})
 export class MyComponent {
@@ -470,9 +470,9 @@ export class MyComponent {
 
 ```css
 @import "tailwindcss";
-@import "node_modules/@inversion/simple-table/styles/theme.css";
-@import "node_modules/@inversion/simple-table/styles/theme-ocean.css";
-@source "node_modules/@inversion/simple-table";
+@import "node_modules/@youngv/simple-table/styles/theme.css";
+@import "node_modules/@youngv/simple-table/styles/theme-ocean.css";
+@source "node_modules/@youngv/simple-table";
 ```
 
 ### Размеры
@@ -520,7 +520,7 @@ tableConfig = {
 Глобальный провайдер для `app.config.ts`:
 
 ```ts
-import { provideSimpleTable } from '@inversion/simple-table';
+import { provideSimpleTable } from '@youngv/simple-table';
 import Lara from '@primeuix/themes/lara';
 
 export const appConfig: ApplicationConfig = {
@@ -543,8 +543,8 @@ export const appConfig: ApplicationConfig = {
 ## Schematics `ng add`
 
 ```bash
-ng add @inversion/simple-table            # в текущий application-проект
-ng add @inversion/simple-table --project=my-app  # в указанный проект
+ng add @youngv/simple-table            # в текущий application-проект
+ng add @youngv/simple-table --project=my-app  # в указанный проект
 ```
 
 Что делает schematics:
@@ -559,7 +559,7 @@ ng add @inversion/simple-table --project=my-app  # в указанный про�
 
 ```bash
 npm run pack:lib
-ng add ./dist/simple-table/inversion-simple-table-0.1.0.tgz
+ng add ./dist/simple-table/youngv-simple-table-0.1.0.tgz
 ```
 
 ---
@@ -666,7 +666,7 @@ Storybook stories находятся в `projects/simple-table/stories/`:
 
 [MIT License](LICENSE)
 
-Copyright (c) 2025 inversion
+Copyright (c) 2025 youngv
 
 ---
 
